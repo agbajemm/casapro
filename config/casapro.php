@@ -1,0 +1,38 @@
+<?php
+
+/*
+ * Platform-level flags and settings (orchestrator-owned).
+ */
+
+return [
+
+    // Subdomain tenancy base domain (production). In dev, /e/{slug} paths are used.
+    'tenant_base_domain' => env('TENANT_BASE_DOMAIN'),
+
+    'features' => [
+        'realtime' => [
+            'enabled' => env('REALTIME_ENABLED', false),
+        ],
+        'payments' => [
+            'driver' => env('PAYMENT_DRIVER', 'fake'),
+        ],
+        'push' => [
+            'driver' => env('PUSH_DRIVER', 'fake'),
+        ],
+        'messaging' => [
+            'driver' => env('MESSAGE_CHANNEL_DRIVER', 'fake'),
+        ],
+        'vending' => [
+            'driver' => env('VENDING_DRIVER', 'fake'),
+        ],
+        'identity' => [
+            'driver' => env('IDENTITY_DRIVER', 'fake'),
+        ],
+        'antivirus' => [
+            'enabled' => env('ANTIVIRUS_ENABLED', false),
+        ],
+    ],
+
+    // Polling fallback interval (seconds) when realtime is disabled.
+    'notifications_poll_seconds' => 30,
+];

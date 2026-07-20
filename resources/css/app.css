@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.tsx';
+@source '../**/*.ts';
+
+/*
+ * CasaPro OS design tokens: "Casa Verde and First Light" (PLAYBOOK Section 1).
+ * These are the ONLY source of color in the codebase. No raw hex in feature code.
+ * Tailwind v4 maps each token to utilities (bg-cp-canopy, text-cp-gold, ...).
+ */
+@theme {
+    --color-cp-abyss: #071e17;
+    --color-cp-canopy: #0a2e23;
+    --color-cp-canopy-2: #12463a;
+    --color-cp-gold: #c9a961;
+    --color-cp-gold-soft: #e3cfa2;
+    --color-cp-jade: #2fbf8f;
+    --color-cp-porcelain: #f6f3ec;
+    --color-cp-ink: #10161a;
+    --color-cp-amber: #e0a458;
+    --color-cp-coral: #d96c5f;
+
+    --font-display: 'Fraunces', ui-serif, Georgia, serif;
+    --font-sans: 'Switzer', 'General Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Spline Sans Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-panel: 22px;
+}
+
+:root {
+    /* Glass recipe (dark default) */
+    --cp-mist: rgba(255, 255, 255, 0.1);
+    --cp-hairline: rgba(255, 255, 255, 0.15);
+    --cp-glass-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+}
+
+html {
+    background-color: var(--color-cp-abyss);
+    color: var(--color-cp-porcelain);
+}
+
+html.light {
+    background-color: var(--color-cp-porcelain);
+    color: var(--color-cp-ink);
+}
+
+/* Ambient emerald gradient field (PLAYBOOK Section 1 glass recipe). */
+.cp-ambient {
+    background:
+        radial-gradient(1200px 800px at 15% 10%, rgba(47, 191, 143, 0.08), transparent 60%),
+        radial-gradient(1000px 700px at 85% 90%, rgba(201, 169, 97, 0.06), transparent 60%),
+        linear-gradient(160deg, var(--color-cp-abyss) 0%, var(--color-cp-canopy-2) 100%);
+}
+
+.cp-glass {
+    background: var(--cp-mist);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--cp-hairline);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--cp-glass-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
