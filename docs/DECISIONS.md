@@ -34,6 +34,14 @@ Full rationale in docs/research/SYNTHESIS.md Section 1. The five arbitrated call
 4. Blur ceiling stays 24px; a console-density variant (no blur, reduced translucency) is added to the design-system scope for data-dense console surfaces.
 5. Quiet-by-default notification philosophy ratified as cross-cutting product policy (M7, M14, push); app-free web-first stayer check-in ratified as the canonical path.
 
+## 2026-07-20: Phase 2 security review arbitrations
+- The 1 S1 + 7 S2 findings in docs/qa/SECURITY_REVIEW_P2.md are all resolved by PRE-FREEZE contract amendment (the freeze had not yet occurred, so the frozen-contract tension the architect flagged does not arise; the amendments are logged in docs/api/CHANGELOG.md and the review file carries RESOLVED-BY-CONTRACT stamps).
+- SEC-P2-05 ratified: stayer OTP tokens are Sanctum ability-scoped (stay:{booking}, me:badge, me:wifi) with a server-side EnsureTokenAbilities reject layer. A shortlet guest never reaches host-unit resident data.
+- SEC-P2-02 ratified: impersonation tokens carry impersonated_by, every action audits the real actor, and step-up is denied under impersonation.
+- CSP frame-src exception approved: tour pages may frame Matterport/Vimeo/YouTube embeds only; any change to that host list requires a new DECISIONS entry. The global CSP stays strict everywhere else.
+- SECURITY.md's dual grant scripts (MySQL 8 production, MariaDB 10.4 dev, trigger fallback) accepted as the audit append-only mechanism across both engines.
+- Contract-level decisions from the drafting wave ratified: POST /auth/step-up (5-minute window); HQ endpoints under /api/v1/hq/* with estate in path; /me/badge and /me/wifi-cards NO-TENANT (occupancy-scoped); public badge verify at absolute /v/{token}, first-name-only, uniform-time 404; two-stage WiFi QR (password only after audited reveal); structured mentions validated against co-members; anonymous-ballot has-voted split; wallet as a checkout channel; AI degradation always HTTP 200 data.status (never an error envelope); notification-preferences single PUT owned by core.md; owner reports server-scheduled only with immutable FX stamps; push device upsert keyed on install id; urgent-set bypass list server-defined.
+
 ## 2026-07-20: Addendum A accepted (M14 Community Messaging)
 - docs/ADDENDUM_A.md is now part of the playbook. New module M14, new agents B8 (app/Modules/Messaging/**, resources/js/Pages/Messaging/**) and F4 (mobile messaging screens), D-Lead micro-order for MessageBubble, Composer, ReactionBar, UnreadDivider primitives.
 - One-to-one direct messages are explicitly DEFERRED to a future addendum (different privacy and moderation surface). Group channels only in this program.

@@ -20,6 +20,8 @@
     },
     "dependencies": {
         "@inertiajs/react": "^3.6.1",
+        "framer-motion": "^12.42.2",
+        "qrcode.react": "^4.2.0",
         "react": "^19.2.7",
         "react-dom": "^19.2.7"
     }

@@ -1,0 +1,12 @@
+# API Contract Changelog
+
+The contract freezes at the Phase 2 gate. Every post-freeze change requires an
+orchestrator-approved entry here. Flutter agents watch this file.
+
+| Date | Change | Origin | Approved |
+|---|---|---|---|
+| 2026-07-20 | Initial contract authored for M0-M13 | PLAYBOOK Section 6 | orchestrator |
+| 2026-07-20 | docs/api/messaging.md added (M14: channels, messages, reactions, reports, read state, catch-up) | Addendum A (pre-freeze) | orchestrator |
+| 2026-07-20 | docs/api/push.md added (device lifecycle, categories, quiet hours, payload/deep-link schema) | Addendum B (pre-freeze) | orchestrator |
+| 2026-07-20 | Notification-preferences normalized to a single PUT owned by core.md; push.md PATCH removed | Drift review | orchestrator |
+| 2026-07-20 | Security amendments (pre-freeze): stayer token ability scoping; TOTP enrollment endpoints; impersonation attribution + step-up denial; role grant endpoints; payout-account endpoints (step-up); NDPR export/anonymize endpoints; session/token listing + remote revocation; shortlet credential reveal boundary; assorted S3 idempotency/throttle/audit annotations | docs/qa/SECURITY_REVIEW_P2.md SEC-P2-01..07, 11 + S3 contract items | orchestrator |
