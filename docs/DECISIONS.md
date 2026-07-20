@@ -23,6 +23,17 @@ Drift recorded (config/ai.php pins reflect these):
 - Vision sizing: 1568px long-edge remains the correct ImagePipeline cap for the fast/core tiers (Sonnet 4.6, Haiku 4.5). Opus 4.7+/Sonnet 5 accept up to 2576px at up to about 3x image-token cost; the pipeline cap stays 1568px for cost discipline per 7B.5.
 - Structured outputs: prefer output_config.format (json_schema) over prompt-based "JSON only" where a surface needs guaranteed JSON; the deprecated output_format parameter must not be used.
 
+## 2026-07-20: Agent-type substitution for the live session
+The .claude/agents definitions were created mid-session and are not hot-loaded into the running orchestrator session. Per the PLAYBOOK Section 13 substitution rule, subagents in this session run as general-purpose agents with the relevant .claude/agents system prompt embedded verbatim in the task brief and the model overridden to Opus (claude-opus-4-8). Future sessions started from the repo root will register the named agent types directly.
+
+## 2026-07-20: Phase 1 research synthesis, contested calls resolved
+Full rationale in docs/research/SYNTHESIS.md Section 1. The five arbitrated calls:
+1. Gate Station opaque high-contrast theme is now the DEFAULT at /console/gate, not a toggle. This deviates from PLAYBOOK Section 8 ("high-contrast mode toggle"): sunlight research from all three reports is unanimous that glass fails on cheap tablets outdoors. The toggle now switches back to standard theme for indoor gates.
+2. Badge liveness shimmer loop (every 6 to 8s) is permitted alongside the one-shot open sweep, scoped strictly to the badge card and public verify page. R3 established motion as the load-bearing anti-screenshot trust mechanic; R1's performance objection is satisfied by the narrow scope. Never shown on stale offline badges; suppressed under reduced motion.
+3. Accent text policy enforced in tokens: gold/jade text only at 20px+ bold or over a 25 percent scrim; coral never as text on glass. Based on R1's measured contrast (3.4:1 worst case), not preference.
+4. Blur ceiling stays 24px; a console-density variant (no blur, reduced translucency) is added to the design-system scope for data-dense console surfaces.
+5. Quiet-by-default notification philosophy ratified as cross-cutting product policy (M7, M14, push); app-free web-first stayer check-in ratified as the canonical path.
+
 ## 2026-07-20: Addendum A accepted (M14 Community Messaging)
 - docs/ADDENDUM_A.md is now part of the playbook. New module M14, new agents B8 (app/Modules/Messaging/**, resources/js/Pages/Messaging/**) and F4 (mobile messaging screens), D-Lead micro-order for MessageBubble, Composer, ReactionBar, UnreadDivider primitives.
 - One-to-one direct messages are explicitly DEFERRED to a future addendum (different privacy and moderation surface). Group channels only in this program.
