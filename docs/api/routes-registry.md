@@ -11,6 +11,7 @@ Format: `{key}` with `{params}`; clients map keys onto their routers
 |---|---|---|
 | access.code | code_id | Access code detail (resident) |
 | access.gate_arrival | gate_log_id | Gate arrival context (resident) |
+| access.delivery | delivery_id | Delivery detail (resident) / gate board context (M15) |
 | money.invoice | invoice_id | Invoice detail |
 | money.receipt | payment_id | Receipt view |
 | money.checkout | invoice_id | Payment screen (AI money intents land here) |

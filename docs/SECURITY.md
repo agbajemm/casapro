@@ -581,3 +581,103 @@ in `docs/qa/checklists/` is implemented; every new endpoint names its Policy and
 throttle class in the module api doc; encrypted casts applied per Section 5;
 audit rows written per Section 6.7 and 11; and at least one abuse-case test (not
 just happy path) ships per feature.
+
+---
+
+## 17. M15 Deliveries (module control set)
+
+Ratifies Addendum C, C3. Deliveries are a classic social-engineering vector
+("I get delivery" as a magic password past security), so the controls below are
+explicit and testable. They reuse the M2 access-code engine, the M3 badge check,
+and the Section 10 upload pipeline; they add no parallel machinery. Source
+contract: docs/api/deliveries.md. Q4 runs the delivery abuse pass against them.
+
+1. **Delivery codes are M2 codes.** A delivery code is minted through the M2
+   engine with `purpose: delivery`, single-use (or a bounded `max_uses` for a
+   recurring saved vendor) within a short window, encrypted at rest per Section 5
+   (`access_codes.code`), and verified uniform-time under `throttle.badge-verify`
+   exactly like every other gate code. Brute force of a 6-digit code inside the
+   window is mathematically unattractive. Code replay past exhaustion or window
+   must fail and log (Q4 code-replay case).
+
+2. **Entry-approval invariant (the load-bearing control).** Entry on a delivery
+   is NEVER automatic. Arrival resolves only to an explicit resident approval or
+   to a standing per-resident drop policy the resident set for themselves; there
+   is no guard default and no automation that grants entry. Verifying a `purpose:
+   delivery` code returns `verdict: allow` meaning "valid code, log arrival,
+   notify resident" and MUST NOT open a barrier on its own. A fake-courier walk-up
+   with no code, and a valid delivery code presented at the gate, both require the
+   resident/standing-policy resolution before entry; neither auto-admits. Q4
+   proves fake-courier-entry-without-approval fails and logs.
+
+3. **Badge-verified handover, audited.** Custody handover to anyone other than a
+   direct self-collection requires the receiving party to be a registered active
+   occupant (M1) verified by the M3 badge check: `badge_token` must HMAC-verify,
+   be `ACTIVE`, belong to the supplied `receiving_occupancy_id`, and that
+   occupancy must be an active occupant of the delivery's unit. When the delivery
+   resolved to `hand_to_staff [named]`, the receiver must match the named occupant
+   (or a resident-set auto-release-to-staff policy). A non-occupant or unmatched
+   receiver is rejected `403 forbidden` and the attempt writes an `audit_logs` row
+   (`delivery.handover_denied`). Every completed handover writes an audit row
+   (`delivery.collected`, actor = guard, subject = delivery, receiver occupancy
+   recorded). `POST /gate/deliveries/{delivery}/handover` runs under
+   `throttle.badge-verify`, uniform-time, and is IDEMPOTENT so a replay cannot
+   hand a parcel over twice. Q4 proves custody-misrelease (non-occupant receiver)
+   fails and logs.
+
+4. **Courier PII retention and purge.** `courier_phone` and waybill/tracking data
+   (including Parcel Snap extraction) are PII under Section 14. Retention:
+   `courier_phone` and waybill/tracking fields are purged 180 days after the
+   delivery reaches `collected` or is otherwise closed (aligned with the gate
+   photo schedule); Parcel Snap images follow the gate-photo purge (180 days). The
+   non-reversible delivery record and its `delivery_events` trail are retained for
+   dispute resolution. Courier phone is included in the resident's NDPR export
+   scope for deliveries they raised and is never exposed on the guard board or to
+   any other resident. A scheduled purge job enforces the schedule (test asserts
+   fields null after window).
+
+5. **Guard-side non-enumeration.** The walk-up unit picker
+   (`GET /gate/deliveries/units`) returns `{id, label}` for the security role
+   only. It never returns resident names, phones, occupancy detail, vehicle, or
+   any resident PII, under `throttle.default`. The guard board
+   (`GET /gate/deliveries`) carries unit labels and delivery state only, never
+   resident PII beyond what a delivery legitimately requires. Q4 proves a
+   resident-enumeration attempt through the walk-up flow returns labels only and
+   logs abnormal access.
+
+6. **Parcel Snap assistive-only through ImagePipeline.** Parcel Snap images use
+   the two-step upload (`scope: delivery_parcel`) and pass the Section 10 pipeline
+   (MIME sniff and re-encode, EXIF/GPS strip, private disk under
+   `estates/{estate_id}/...`, short-TTL signed URLs, AV scan by flag). Vision
+   extraction of vendor and tracking number is assistive prefill only: low
+   confidence routes to manual entry, vision never blocks the guard, and vision
+   NEVER auto-approves entry or advances a state transition. Without
+   `ANTHROPIC_API_KEY` the walk-up log carries full manual function and shows the
+   designed disabled state.
+
+7. **Throttles and idempotency on gate endpoints.** Every `/gate/deliveries*`
+   endpoint names a throttle class: board read, unit search, walk-up log, arrive,
+   and custody under `throttle.default`; handover (and the SCAFFOLD locker
+   release) under `throttle.badge-verify`. All state transitions
+   (arrive, custody, handover, and locker-assign/release when live) are IDEMPOTENT
+   with an `Idempotency-Key` and a status-advance state guard under a row lock, so
+   a double-submit is a no-op or `409`, never a second execution.
+
+8. **Object-level ownership and tenancy.** Resident delivery endpoints are
+   object-level owned (a resident reads, holds, releases only their own unit's
+   deliveries; saved vendors are `/me` NO-TENANT owner-only). `release` to a named
+   occupant validates the occupant is an active registered occupant of the unit
+   before authorizing, then handover re-checks by badge (defense in depth). All
+   tenant endpoints sit under `BelongsToEstate` + `ResolveEstate`; the isolation
+   suite covers them to 100%.
+
+9. **Audit coverage.** Audit rows (Section 11 chain) are written on: delivery code
+   mint (via M2 `access_code.created`), release-to-named-occupant authorization,
+   handover completion, handover denial, and settings change. The immutable
+   `delivery_events` trail answers "I never got it" disputes independently of the
+   audit chain.
+
+10. **LockerDriver stays inert until configured.** The SCAFFOLD locker endpoints
+    return the designed `locker_disabled` state and grant no access until
+    `LOCKER_DRIVER` is set; the badge-gated locker release inherits control 3 when
+    it goes live.
