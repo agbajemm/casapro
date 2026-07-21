@@ -76,9 +76,17 @@ function makeHqAdmin(): User
     return $user;
 }
 
-/** @return array<string,string> Bearer header for a real (DB) token. */
+/**
+ * @return array<string,string> Bearer header for a real (DB) token.
+ *
+ * Forgets resolved auth guards so the next test request re-resolves the user from
+ * this token. Without it, the sanctum RequestGuard memoizes the first request's
+ * user across sequential sub-requests in one test (a harness artifact; each real
+ * HTTP request is isolated).
+ */
 function bearer(User $user, array $abilities = ['*']): array
 {
+    app('auth')->forgetGuards();
     $token = $user->createToken('test-device', $abilities)->plainTextToken;
 
     return ['Authorization' => 'Bearer '.$token];

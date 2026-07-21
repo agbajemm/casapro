@@ -4,12 +4,22 @@ namespace App\Modules\AI\Providers;
 
 use App\Modules\AI\Contracts;
 use App\Modules\AI\Contracts\Stubs;
+use App\Modules\AI\Jobs\GenerateDunningDrafts;
+use App\Modules\AI\Jobs\GenerateOwnerReport;
+use App\Modules\AI\Jobs\RunAnomalySentinel;
+use App\Modules\AI\Messaging\CatchUpSummarizerService;
+use App\Modules\AI\Messaging\ReportTriageService;
 use App\Modules\AI\Models\AiConversation;
 use App\Modules\AI\Policies\AiConversationPolicy;
 use App\Modules\AI\Policies\AiStatusPolicy;
 use App\Modules\AI\Support\HttpMessagesTransport;
 use App\Modules\AI\Support\MessagesTransport;
+use App\Modules\Core\Automation\ScheduleRegistrar;
+use App\Modules\Core\Models\Estate;
+use App\Modules\Messaging\Contracts\CatchUpSummarizer;
+use App\Modules\Messaging\Contracts\ReportTriage;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +35,9 @@ use Illuminate\Support\ServiceProvider;
  */
 class AiServiceProvider extends ServiceProvider
 {
+    /** Push schedule jobs once per process (ScheduleRegistrar::$jobs is static). */
+    private static bool $scheduleRegistered = false;
+
     public function register(): void
     {
         // The single wire seam to the provider. Tests bind FakeMessagesTransport.
@@ -33,31 +46,29 @@ class AiServiceProvider extends ServiceProvider
         // Object-ownership authority for the concierge tools.
         $this->app->bind(Contracts\OccupancyResolver::class, Stubs\OccupancyResolverStub::class);
 
-        // Concierge sibling seams.
-        $this->app->bind(Contracts\AccessCodeMinting::class, Stubs\AccessCodeMintingStub::class);
-        $this->app->bind(Contracts\TicketCreation::class, Stubs\TicketCreationStub::class);
-        $this->app->bind(Contracts\BillingBalances::class, Stubs\BillingBalancesStub::class);
-        $this->app->bind(Contracts\AmenityService::class, Stubs\AmenityServiceStub::class);
-        $this->app->bind(Contracts\WifiCards::class, Stubs\WifiCardsStub::class);
-        $this->app->bind(Contracts\Announcements::class, Stubs\AnnouncementsStub::class);
+        // Sibling seams B6 CONSUMES: bind our stubs only if the owning module has
+        // not already bound its real implementation (bindIf keeps the real one,
+        // whatever the module load order).
+        $this->app->bindIf(Contracts\AccessCodeMinting::class, Stubs\AccessCodeMintingStub::class);
+        $this->app->bindIf(Contracts\TicketCreation::class, Stubs\TicketCreationStub::class);
+        $this->app->bindIf(Contracts\BillingBalances::class, Stubs\BillingBalancesStub::class);
+        $this->app->bindIf(Contracts\AmenityService::class, Stubs\AmenityServiceStub::class);
+        $this->app->bindIf(Contracts\WifiCards::class, Stubs\WifiCardsStub::class);
+        $this->app->bindIf(Contracts\Announcements::class, Stubs\AnnouncementsStub::class);
+        $this->app->bindIf(Contracts\ManagerData::class, Stubs\ManagerDataStub::class);
+        $this->app->bindIf(Contracts\ArrearsProvider::class, Stubs\ArrearsProviderStub::class);
+        $this->app->bindIf(Contracts\DunningDrafts::class, Stubs\DunningDraftsAdapter::class);
 
-        // Manager copilot data seam.
-        $this->app->bind(Contracts\ManagerData::class, Stubs\ManagerDataStub::class);
-
-        // Collections seams (B2 owns dunning_messages; adapter writes drafts).
-        $this->app->bind(Contracts\ArrearsProvider::class, Stubs\ArrearsProviderStub::class);
-        $this->app->bind(Contracts\DunningDrafts::class, Stubs\DunningDraftsAdapter::class);
-
-        // Vision consumer seams (B2/B3/B4/B5).
-        $this->app->bind(Contracts\MeterReadings::class, Stubs\MeterReadingsStub::class);
-        $this->app->bind(Contracts\ExpenseLedger::class, Stubs\ExpenseLedgerStub::class);
-        $this->app->bind(Contracts\InspectionReports::class, Stubs\InspectionReportsStub::class);
-        $this->app->bind(Contracts\OwnerReports::class, Stubs\OwnerReportsStub::class);
-        $this->app->bind(Contracts\DocumentIntakeConsumer::class, Stubs\DocumentIntakeConsumerStub::class);
+        // Vision/report consumer seams (B2/B3/B4/B5 bind their real writers over these).
+        $this->app->bindIf(Contracts\MeterReadings::class, Stubs\MeterReadingsStub::class);
+        $this->app->bindIf(Contracts\ExpenseLedger::class, Stubs\ExpenseLedgerStub::class);
+        $this->app->bindIf(Contracts\InspectionReports::class, Stubs\InspectionReportsStub::class);
+        $this->app->bindIf(Contracts\OwnerReports::class, Stubs\OwnerReportsStub::class);
+        $this->app->bindIf(Contracts\DocumentIntakeConsumer::class, Stubs\DocumentIntakeConsumerStub::class);
 
         // Anomaly + plate seams.
-        $this->app->bind(Contracts\AnomalySignals::class, Stubs\AnomalySignalsStub::class);
-        $this->app->bind(Contracts\PlateRegistry::class, Stubs\PlateRegistryStub::class);
+        $this->app->bindIf(Contracts\AnomalySignals::class, Stubs\AnomalySignalsStub::class);
+        $this->app->bindIf(Contracts\PlateRegistry::class, Stubs\PlateRegistryStub::class);
     }
 
     public function boot(): void
@@ -84,5 +95,72 @@ class AiServiceProvider extends ServiceProvider
         if (! RateLimiter::limiter('public-tour')) {
             RateLimiter::for('public-tour', fn ($request) => Limit::perMinute(20)->by($request->ip()));
         }
+
+        $this->bindMessagingSeams();
+        $this->registerSchedule();
+    }
+
+    /**
+     * Seams B6 PROVIDES to B8 Messaging. B8 binds disabled stubs in its own
+     * register(); we bind the real fast-tier services in a booted() callback so we
+     * are the last writer and win regardless of module load order. Kept identical
+     * in the ai_disabled degradation.
+     */
+    private function bindMessagingSeams(): void
+    {
+        if (! interface_exists(CatchUpSummarizer::class)) {
+            return; // Messaging module not present.
+        }
+
+        $this->app->booted(function () {
+            $this->app->bind(CatchUpSummarizer::class, CatchUpSummarizerService::class);
+            $this->app->bind(ReportTriage::class, ReportTriageService::class);
+        });
+    }
+
+    /**
+     * Push the AI recurring jobs into the single schedule listing (PLAYBOOK 7A,
+     * ScheduleRegistrar). Each dispatches per active estate; the jobs themselves
+     * no-op with no key and route non-interactive work through the BatchDispatcher.
+     */
+    private function registerSchedule(): void
+    {
+        if (self::$scheduleRegistered || ! class_exists(ScheduleRegistrar::class)) {
+            return;
+        }
+        self::$scheduleRegistered = true;
+
+        ScheduleRegistrar::register(function (Schedule $schedule): void {
+            // Collections Agent dunning drafts, nightly.
+            $schedule->call(function () {
+                foreach (self::activeEstateIds() as $estateId) {
+                    GenerateDunningDrafts::dispatch($estateId);
+                }
+            })->dailyAt('01:30')->timezone('Africa/Lagos')->name('ai-dunning-drafts')->withoutOverlapping();
+
+            // Anomaly Sentinel morning brief, daily.
+            $schedule->call(function () {
+                foreach (self::activeEstateIds() as $estateId) {
+                    RunAnomalySentinel::dispatch($estateId);
+                }
+            })->dailyAt('06:30')->timezone('Africa/Lagos')->name('ai-anomaly-sentinel')->withoutOverlapping();
+
+            // Monthly diaspora Owner Reports, first of the month.
+            $schedule->call(function () {
+                $period = now('Africa/Lagos')->subMonthNoOverflow()->format('Y-m');
+                foreach (Estate::query()->where('status', 'active')->get() as $estate) {
+                    $owners = $estate->members()->wherePivot('role', 'diaspora_owner')->pluck('users.id');
+                    foreach ($owners as $ownerId) {
+                        GenerateOwnerReport::dispatch($estate->id, (int) $ownerId, $period, []);
+                    }
+                }
+            })->monthlyOn(1, '02:00')->timezone('Africa/Lagos')->name('ai-owner-reports')->withoutOverlapping();
+        });
+    }
+
+    /** @return array<int,int> */
+    private static function activeEstateIds(): array
+    {
+        return Estate::query()->where('status', 'active')->pluck('id')->map(fn ($id) => (int) $id)->all();
     }
 }
