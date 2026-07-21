@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('role'); // owner | tenant | shortlet_guest | household_member | domestic_staff
-            $table->timestamp('starts_at');
+            $table->timestamp('starts_at')->useCurrent();
             $table->timestamp('ends_at')->nullable();
             $table->string('status')->default('active'); // active | closing | closed
             $table->unsignedBigInteger('rent_amount')->nullable(); // kobo, reminder engine (M1/M4)

@@ -23,7 +23,7 @@ return new class extends Migration
             $table->text('body')->nullable();
             $table->string('deep_link')->nullable();
             $table->timestamp('read_at')->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
 
             $table->index(['user_id', 'read_at']);
             $table->index(['user_id', 'id']);

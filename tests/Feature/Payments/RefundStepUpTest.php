@@ -1,7 +1,9 @@
 <?php
 
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Core\Models\AuditLog;
 use App\Modules\Payments\Models\Payment;
+use App\Modules\Payments\Models\Refund;
 
 require_once __DIR__.'/../b2_helpers.php';
 
@@ -29,7 +31,7 @@ it('denies a refund without a fresh step-up window (403 fields.step_up)', functi
         ->assertStatus(403)
         ->assertJsonPath('error.fields.step_up', 'required');
 
-    expect(App\Modules\Payments\Models\Refund::count())->toBe(0);
+    expect(Refund::count())->toBe(0);
 });
 
 it('processes a refund with a fresh step-up window and audits it', function () {
@@ -41,7 +43,7 @@ it('processes a refund with a fresh step-up window and audits it', function () {
     $this->payment->refresh();
     expect((int) $this->payment->amount_refunded)->toBe(5_000_000)
         ->and($this->payment->status)->toBe('partially_refunded')
-        ->and(App\Modules\Core\Models\AuditLog::where('action', 'payment.refunded')->count())->toBe(1);
+        ->and(AuditLog::where('action', 'payment.refunded')->count())->toBe(1);
 });
 
 it('forbids a resident from refunding (policy: management only)', function () {

@@ -2,6 +2,7 @@
 
 use App\Modules\Utilities\Models\Meter;
 use App\Modules\Utilities\Models\MeterReading;
+use App\Modules\Utilities\Models\MeterSnap;
 
 require_once __DIR__.'/../b2_helpers.php';
 
@@ -53,7 +54,7 @@ it('degrades Meter Snap to a designed disabled state (200 ai_disabled) with no A
         ->assertJsonPath('data.fallback', 'POST /meters/'.$this->meter->id.'/readings');
 
     // No snap row persisted on the degraded path.
-    expect(App\Modules\Utilities\Models\MeterSnap::count())->toBe(0);
+    expect(MeterSnap::count())->toBe(0);
 });
 
 it('scopes /me/consumption to the caller own meter (object-level)', function () {

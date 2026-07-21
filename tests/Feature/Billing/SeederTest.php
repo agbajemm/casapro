@@ -4,6 +4,7 @@ use App\Modules\Billing\Database\Seeders\BillingSeeder;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Wallet;
 use App\Modules\Billing\Services\WalletService;
+use App\Modules\Core\Models\Estate;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\WebhookEvent;
 use App\Modules\Utilities\Database\Seeders\UtilitiesSeeder;
@@ -22,7 +23,7 @@ it('seeds the billing and utilities demo dataset without error', function () {
     $this->seed(BillingSeeder::class);
     $this->seed(UtilitiesSeeder::class);
 
-    $estate = App\Modules\Core\Models\Estate::where('slug', 'harbor-point')->first();
+    $estate = Estate::where('slug', 'harbor-point')->first();
     app(TenantContext::class)->set($estate);
 
     // Invoices across the required states so reconciliation has a real queue.

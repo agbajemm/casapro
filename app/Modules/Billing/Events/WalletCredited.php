@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Modules\Billing\Events;
+
+use App\Modules\Core\Automation\Events\AutomationEvent;
+
+/**
+ * Domain event "wallet.credited" on the Automation bus (PLAYBOOK 7A, CONVENTIONS.md).
+ * Fired by B2 through the AutomationDispatcher.
+ */
+class WalletCredited extends AutomationEvent
+{
+    public static function trigger(): string
+    {
+        return 'wallet.credited';
+    }
+}

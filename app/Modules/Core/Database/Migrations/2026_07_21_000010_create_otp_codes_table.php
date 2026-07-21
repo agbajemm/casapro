@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->index();
             $table->string('code_hash', 96);
             $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->useCurrent();
             $table->timestamp('consumed_at')->nullable();
             $table->timestamps();
         });

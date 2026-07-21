@@ -24,6 +24,7 @@ class DriverServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PaymentDriver::class, fn () => match (config('casapro.features.payments.driver')) {
+            'paystack' => $this->app->make(\App\Modules\Payments\Drivers\PaystackDriver::class),
             default => new FakePaymentDriver,
         });
 

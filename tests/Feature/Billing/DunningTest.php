@@ -2,6 +2,7 @@
 
 use App\Modules\Billing\Models\DunningMessage;
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Core\Models\AuditLog;
 
 require_once __DIR__.'/../b2_helpers.php';
 
@@ -70,5 +71,5 @@ it('advances approved to sent once under a row lock; a replayed send is 409 (SEC
         ->assertStatus(409)
         ->assertJsonPath('error.code', 'conflict');
 
-    expect(App\Modules\Core\Models\AuditLog::where('action', 'dunning.sent')->count())->toBe(1);
+    expect(AuditLog::where('action', 'dunning.sent')->count())->toBe(1);
 });

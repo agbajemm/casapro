@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Payments\Models\Payment;
 
 require_once __DIR__.'/../b2_helpers.php';
 
@@ -43,7 +44,7 @@ it('replays the original response for a repeated key and never charges twice', f
 
     // Same payment id: no second execution.
     expect($replay->json('data.payment_id'))->toBe($paymentId)
-        ->and(App\Modules\Payments\Models\Payment::count())->toBe(1);
+        ->and(Payment::count())->toBe(1);
 });
 
 it('409s a same-key different-body request (idempotency_replay)', function () {

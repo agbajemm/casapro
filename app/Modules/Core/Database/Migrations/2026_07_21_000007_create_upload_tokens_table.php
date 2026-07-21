@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedBigInteger('max_bytes');
             $table->string('stored_path')->nullable();
             $table->timestamp('consumed_at')->nullable();
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->useCurrent();
             $table->timestamps();
 
             $table->index(['user_id', 'scope']);

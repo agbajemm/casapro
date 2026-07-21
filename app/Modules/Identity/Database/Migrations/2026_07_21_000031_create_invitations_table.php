@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('status')->default('pending'); // pending | accepted | revoked | expired
             $table->unsignedBigInteger('invited_by')->nullable();
             $table->unsignedBigInteger('accepted_user_id')->nullable();
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->useCurrent();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamps();
 

@@ -26,7 +26,7 @@ return new class extends Migration
             $table->char('prev_hash', 64);
             $table->char('row_hash', 64)->unique();
             $table->unsignedBigInteger('anchor_id')->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
 
             $table->index(['estate_id', 'created_at']);
             $table->index(['action']);
