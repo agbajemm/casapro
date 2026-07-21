@@ -21,14 +21,18 @@ class PublicVerifyController
     /** Uniform-time floor (microseconds); disabled under testing for a fast suite. */
     private const FLOOR_US = 120000;
 
-    public function page(Request $request, string $token, BadgeService $service): InertiaResponse
+    public function page(Request $request, string $token, BadgeService $service): \Symfony\Component\HttpFoundation\Response
     {
         $start = microtime(true);
         $result = $service->verifyPublic($token);
         $data = $this->publicSubset($result, $token);
         $this->uniformTime($start);
 
-        return Inertia::render('Badge/Verify', ['badge' => $data]);
+        // Contract (badge.md): invalid tokens are 404 at the HTTP layer while
+        // still rendering the designed INVALID page for the human at the gate.
+        return Inertia::render('Badge/Verify', ['badge' => $data])
+            ->toResponse($request)
+            ->setStatusCode($data['status'] === 'INVALID' ? 404 : 200);
     }
 
     public function json(Request $request, string $token, BadgeService $service): JsonResponse

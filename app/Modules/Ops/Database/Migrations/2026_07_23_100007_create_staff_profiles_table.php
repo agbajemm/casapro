@@ -24,10 +24,32 @@ return new class extends Migration
             $table->index(['estate_id', 'active']);
             $table->index(['estate_id', 'role']);
         });
+
+        // Deferred FKs from tables created before this one (MariaDB enforces
+        // creation order; orchestrator integration fix).
+        Schema::table('tickets', function (Blueprint $table) {
+            $table->foreign('assigned_staff_id')
+                ->references('id')->on('staff_profiles')
+                ->nullOnDelete();
+        });
+
+        Schema::table('ticket_assignments', function (Blueprint $table) {
+            $table->foreign('staff_id')
+                ->references('id')->on('staff_profiles')
+                ->nullOnDelete();
+        });
     }
 
     public function down(): void
     {
+        Schema::table('ticket_assignments', function (Blueprint $table) {
+            $table->dropForeign(['staff_id']);
+        });
+
+        Schema::table('tickets', function (Blueprint $table) {
+            $table->dropForeign(['assigned_staff_id']);
+        });
+
         Schema::dropIfExists('staff_profiles');
     }
 };

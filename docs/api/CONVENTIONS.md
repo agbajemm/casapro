@@ -80,7 +80,7 @@ event: tool
 data: {"name": "...", "status": "running|done"}
 
 event: done
-data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "..."}
+data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "...", "deep_link": "route-key-or-null"}
 
 event: error
 data: {"code": "...", "message": "..."}

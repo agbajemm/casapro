@@ -23,7 +23,9 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('status')->default('open'); // open | in_progress | resolved | closed
-            $table->foreignId('assigned_staff_id')->nullable()->constrained('staff_profiles')->nullOnDelete();
+            // FK added in the staff_profiles migration (created later; MariaDB
+            // enforces creation order, orchestrator integration fix).
+            $table->unsignedBigInteger('assigned_staff_id')->nullable()->index();
             $table->unsignedBigInteger('assigned_vendor_id')->nullable();
             $table->dateTime('respond_by')->nullable();
             $table->dateTime('resolve_by')->nullable();
