@@ -69,6 +69,49 @@ class PushTemplates
             ->urgent();
     }
 
+    // ---- Deliveries (M15, deep-link key access.delivery / delivery_id) ------
+
+    /**
+     * A delivery has arrived at the gate. Courier or vendor name is allowed (never
+     * codes or phone numbers, which the redaction guard catches). Perishable/food
+     * arrivals join the urgent set and bypass quiet hours (Addendum C4); an ordinary
+     * parcel arrival is held during quiet hours like the rest of the queue.
+     */
+    public static function deliveryArrived(string $courierName, int $deliveryId, bool $perishable = false, ?int $estateId = null): PushMessage
+    {
+        return PushMessage::for(PushCategory::Access)
+            ->title('Delivery at the gate')
+            ->body("A delivery from {$courierName} for your unit is at the gate.")
+            ->route("/access/deliveries/{$deliveryId}")
+            ->collapseKey("delivery-{$deliveryId}")
+            ->estateId($estateId)
+            ->urgent($perishable);
+    }
+
+    public static function deliveryInCustody(string $custodyLocation, int $deliveryId, ?int $estateId = null): PushMessage
+    {
+        // Custody reminder: not urgent, held during quiet hours.
+        return PushMessage::for(PushCategory::Access)
+            ->title('Delivery held for you')
+            ->body("Your delivery is waiting at {$custodyLocation}.")
+            ->route("/access/deliveries/{$deliveryId}")
+            ->collapseKey("delivery-{$deliveryId}")
+            ->estateId($estateId)
+            ->urgent(false);
+    }
+
+    public static function deliveryCollected(int $deliveryId, ?int $estateId = null): PushMessage
+    {
+        // Collection confirmation: not urgent, held during quiet hours.
+        return PushMessage::for(PushCategory::Access)
+            ->title('Delivery collected')
+            ->body('Your delivery has been collected. Tap for the details.')
+            ->route("/access/deliveries/{$deliveryId}")
+            ->collapseKey("delivery-{$deliveryId}")
+            ->estateId($estateId)
+            ->urgent(false);
+    }
+
     // ---- Money (quiet-hours held) ------------------------------------------
 
     public static function receiptReady(int $paymentId, ?int $estateId = null): PushMessage
@@ -305,6 +348,10 @@ class PushTemplates
     {
         return [
             'gateArrival' => self::gateArrival('Chidinma', 55210, 3),
+            'deliveryArrived' => self::deliveryArrived('Jumia', 700, false, 3),
+            'deliveryArrivedPerishable' => self::deliveryArrived('Chowdeck', 700, true, 3),
+            'deliveryInCustody' => self::deliveryInCustody('the gate house locker', 700, 3),
+            'deliveryCollected' => self::deliveryCollected(700, 3),
             'accessCodeUsed' => self::accessCodeUsed('front gate', 77, 3),
             'checkInReady' => self::checkInReady(42, 3),
             'securityNotice' => self::securityNotice(9, 3),
