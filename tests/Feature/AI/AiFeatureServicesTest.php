@@ -3,7 +3,12 @@
 use App\Modules\AI\Features\BroadcastComposer;
 use App\Modules\AI\Features\CollectionsAgent;
 use App\Modules\AI\Features\TicketTriage;
+use App\Modules\AI\Vision\DocumentIntake;
+use App\Modules\AI\Vision\ExpenseSnap;
+use App\Modules\AI\Vision\IdIntake;
+use App\Modules\AI\Vision\IncidentSnap;
 use App\Modules\AI\Vision\MeterSnap;
+use App\Modules\AI\Vision\PlateGlance;
 
 /*
  * Every surface degrades to a designed disabled state with no key (HTTP-200 shape

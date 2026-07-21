@@ -15,8 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         \App\Modules\Core\Console\AuditVerifyCommand::class,
-        // AuditAnchorCommand and ApprovalsNudgeCommand join here when B1
-        // delivers them (schedule names already reserved in ScheduleRegistrar).
+        \App\Modules\Core\Console\AuditAnchorCommand::class,
+        \App\Modules\Core\Console\ApprovalsNudgeCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
