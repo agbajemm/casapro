@@ -9,8 +9,10 @@ import {
   Composer,
   ConfettiOnce,
   DataTable,
+  DeliveryStatusTracker,
   DesignProvider,
   EmptyState,
+  GateDeliveryCard,
   Field,
   GlassModal,
   GlassPanel,
@@ -302,6 +304,34 @@ function StyleguideInner() {
               <QrCard value="https://casapro.example/v/demo-token" label="Visitor code" caption="480 216" expiry="today, 6:00pm" />
             </div>
             <WifiCard ssid="HarbourPoint_Guest" password="dusk-emerald-42" instructions="<p>Join <strong>HarbourPoint_Guest</strong>, then open any page to accept the house rules.</p>" expiry="at checkout, 21 Jul" />
+          </div>
+        </Section>
+
+        <Section id="deliveries" title="Deliveries (M15)" note="DeliveryStatusTracker (glass, animated step advance, food/priority variant) and GateDeliveryCard (opaque gate card, 64px targets, amber food accent). Flip the control bar to Gate to see the gate card in its real context.">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <DeliveryStatusTracker
+              current="custody"
+              steps={[
+                { status: 'expected', time: '08:10', actor: 'Adaeze O.' },
+                { status: 'arrived', time: '09:02', actor: 'Guard Musa' },
+                { status: 'custody', time: '09:04', actor: 'Guard Musa' },
+              ]}
+            />
+            <DeliveryStatusTracker
+              current="arrived"
+              priority
+              steps={[
+                { status: 'expected', time: '12:30', actor: 'Chidi N.' },
+                { status: 'arrived', time: '12:47', actor: 'Guard Musa' },
+              ]}
+            />
+            <DeliveryStatusTracker current="expected" />
+            <DeliveryStatusTracker current="collected" steps={[{ status: 'collected', time: '18:20', actor: 'Adaeze O.' }]} />
+          </div>
+          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+            <GateDeliveryCard unit="A-102" vendor="Chowdeck" courierName="Emeka (rider)" status="arrived" onArrive={() => {}} onCustody={() => {}} />
+            <GateDeliveryCard unit="B-204" vendor="GIG Logistics" status="custody" onHandover={() => {}} />
+            <GateDeliveryCard unit="A-101" vendor="Chowdeck" courierName="Tunde" status="arrived" priority onArrive={() => {}} onCustody={() => {}} onHandover={() => {}} />
           </div>
         </Section>
 

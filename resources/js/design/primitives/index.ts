@@ -51,6 +51,11 @@ export type { ReactionBarProps, Reaction } from './ReactionBar';
 export { UnreadDivider } from './UnreadDivider';
 export type { UnreadDividerProps } from './UnreadDivider';
 
+export { DeliveryStatusTracker } from './DeliveryStatusTracker';
+export type { DeliveryStatusTrackerProps, DeliveryStep, DeliveryStatus } from './DeliveryStatusTracker';
+export { GateDeliveryCard } from './GateDeliveryCard';
+export type { GateDeliveryCardProps } from './GateDeliveryCard';
+
 export { SanitizedHtml } from './SanitizedHtml';
 export type { SanitizedHtmlProps } from './SanitizedHtml';
 

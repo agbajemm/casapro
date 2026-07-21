@@ -144,6 +144,12 @@ Every primitive is rendered in every state at `/styleguide`.
 | `ReactionBar` | `reactions: { emoji; count; reacted }[]`, `onReact: (emoji) => void`, `options?: string[]`. Glow bloom, no overshoot. |
 | `UnreadDivider` | `label?` ('New messages'). Jade hairline. |
 
+### Deliveries (M15, Addendum C7)
+| Primitive | Key props |
+|---|---|
+| `DeliveryStatusTracker` | `current: 'expected'\|'arrived'\|'custody'\|'collected'`, `steps?: { status; time?; actor? }[]` (per-step timestamp + actor from the delivery_events trail), `priority?: boolean` (food/perishable amber accent). Tier-1 glass timeline; reached steps advance in with a staggered rise, active step pulses; reduced motion collapses to a fade and stills the pulse. |
+| `GateDeliveryCard` | `unit: string` (unit label only, never resident PII), `vendor?`, `courierName?`, `status: DeliveryStatus`, `priority?: boolean` (amber accent bar), `onArrive?`, `onCustody?`, `onHandover?`. Opaque gate surface (no glass), giant type, 64px action targets. Only the provided handlers render as one-tap slots. |
+
 ### Rich text
 | Primitive | Key props |
 |---|---|
