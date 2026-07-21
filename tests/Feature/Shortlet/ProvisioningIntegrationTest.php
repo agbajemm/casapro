@@ -2,6 +2,7 @@
 
 use App\Modules\Access\Models\AccessCode;
 use App\Modules\Badge\Models\Badge;
+use App\Modules\Ops\Models\Ticket;
 use App\Modules\Shortlet\Models\Booking;
 use App\Modules\Shortlet\Models\BookingCredential;
 use App\Modules\Wifi\Models\WifiCredential;
@@ -95,7 +96,7 @@ it('provisions a REAL access code row and wifi card reference at check-in', func
 it('revokes the real access code and retires the real wifi credential on checkout', function () {
     $booking = integCheckIn($this);
 
-    $this->withToken(b2_token($this->manager))
+    $out = $this->withToken(b2_token($this->manager))
         ->postJson("/api/v1/shortlet/bookings/{$booking->id}/checkout", [], b2_headers($this->estate, 'idem-integ-co'))
         ->assertOk();
 
@@ -108,4 +109,16 @@ it('revokes the real access code and retires the real wifi credential on checkou
     expect($code->status)->toBe('revoked')
         ->and($wifi->status)->toBe('expired')
         ->and($badge->status)->toBe('REVOKED');
+
+    // A REAL B4 Ops turnover ticket was opened for the unit (category cleaning).
+    $ticket = Ticket::withoutEstateScope()
+        ->where('estate_id', $this->estate->id)
+        ->where('unit_id', $this->unit->id)
+        ->where('category', 'cleaning')
+        ->first();
+
+    expect($ticket)->not->toBeNull()
+        ->and($ticket->status)->toBe('open')
+        ->and($out->json('data.turnover.reference'))->toBe($ticket->reference)
+        ->and($out->json('data.turnover.reference'))->toStartWith('TKT-'); // real Ops reference
 });

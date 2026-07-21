@@ -34,9 +34,9 @@ interface Report {
     label: string;
 }
 
-const VERDICT_TONE: Record<Report['verdict']['state'], 'positive' | 'warning' | 'critical'> = {
+const VERDICT_TONE: Record<Report['verdict']['state'], 'positive' | 'pending' | 'critical'> = {
     green: 'positive',
-    amber: 'warning',
+    amber: 'pending',
     red: 'critical',
 };
 
@@ -104,7 +104,7 @@ export default function OwnerReport({ report }: { report: Report }) {
                         report.needs_attention.map((n, i) => (
                             <div key={i} className="flex items-center justify-between gap-3">
                                 <span className="text-sm text-cp-porcelain/85">{n.item}</span>
-                                <StatusChip label={n.severity} tone={n.severity === 'low' ? 'neutral' : 'warning'} />
+                                <StatusChip label={n.severity} tone={n.severity === 'low' ? 'neutral' : 'pending'} />
                             </div>
                         ))
                     )}

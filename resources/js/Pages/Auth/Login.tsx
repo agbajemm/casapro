@@ -13,7 +13,7 @@ export default function Login() {
   const [deviceName] = useState('Web');
   const [error, setError] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
-  const toast = useToast();
+  const { toast } = useToast();
 
   async function submit(e: FormEvent) {
     e.preventDefault();

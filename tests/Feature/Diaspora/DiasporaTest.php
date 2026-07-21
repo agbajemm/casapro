@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Diaspora\Models\OwnerReport;
+use App\Modules\Ops\Models\Ticket;
 
 require_once __DIR__.'/../b5_helpers.php';
 
@@ -31,6 +32,28 @@ it('renders the Diaspora owner dashboard for an owned unit', function () {
         ->assertOk()
         ->assertJsonPath('data.unit.id', $this->unit->id)
         ->assertJsonPath('data.latest_report.verdict', 'green');
+});
+
+it('lists a REAL B4 Ops open ticket on the owner dashboard (UnitTickets seam)', function () {
+    $ticket = Ticket::withoutEstateScope()->create([
+        'estate_id' => $this->estate->id,
+        'reference' => 'TKT-000777',
+        'reported_by' => $this->owner->id,
+        'unit_id' => $this->unit->id,
+        'category' => 'plumbing',
+        'priority' => 'high',
+        'title' => 'Kitchen tap leaking',
+        'status' => 'open',
+        'photos' => ['estates/x/ops/a.jpg', 'estates/x/ops/b.jpg'],
+    ]);
+
+    $this->withToken(b2_token($this->owner))
+        ->getJson("/api/v1/owner/units/{$this->unit->id}/dashboard", b2_headers($this->estate))
+        ->assertOk()
+        ->assertJsonPath('data.open_tickets.0.id', $ticket->id)
+        ->assertJsonPath('data.open_tickets.0.title', 'Kitchen tap leaking')
+        ->assertJsonPath('data.open_tickets.0.status', 'open')
+        ->assertJsonPath('data.open_tickets.0.photo_count', 2);
 });
 
 it('renders a Diaspora owner report with a rate-stamped USD projection', function () {

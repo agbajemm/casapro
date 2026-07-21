@@ -14,12 +14,16 @@ use App\Modules\Deposits\Services\InspectionReportsWriter;
 use App\Modules\Diaspora\Models\OwnerReport;
 use App\Modules\Diaspora\Policies\OwnerReportPolicy;
 use App\Modules\Diaspora\Seams\Fakes\FakeUnitTickets;
+use App\Modules\Diaspora\Seams\OpsUnitTickets;
 use App\Modules\Diaspora\Seams\UnitTickets;
 use App\Modules\Diaspora\Services\OwnerReportsWriter;
 use App\Modules\Shortlet\Models\Booking;
 use App\Modules\Shortlet\Models\ShortletListing;
 use App\Modules\Shortlet\Policies\BookingPolicy;
 use App\Modules\Shortlet\Policies\ShortletListingPolicy;
+use App\Modules\Shortlet\Seams\AccessGateCodeMinter;
+use App\Modules\Shortlet\Seams\BadgeStayerBadgeIssuer;
+use App\Modules\Shortlet\Seams\BillingLevyBilling;
 use App\Modules\Shortlet\Seams\Fakes\FakeGateCodeMinter;
 use App\Modules\Shortlet\Seams\Fakes\FakeLevyBilling;
 use App\Modules\Shortlet\Seams\Fakes\FakeStayerBadgeIssuer;
@@ -27,9 +31,11 @@ use App\Modules\Shortlet\Seams\Fakes\FakeTurnoverTickets;
 use App\Modules\Shortlet\Seams\Fakes\FakeWifiCardIssuer;
 use App\Modules\Shortlet\Seams\GateCodeMinter;
 use App\Modules\Shortlet\Seams\LevyBilling;
+use App\Modules\Shortlet\Seams\OpsTurnoverTickets;
 use App\Modules\Shortlet\Seams\StayerBadgeIssuer;
 use App\Modules\Shortlet\Seams\TurnoverTickets;
 use App\Modules\Shortlet\Seams\WifiCardIssuer;
+use App\Modules\Shortlet\Seams\WifiCardIssuerAdapter;
 use App\Modules\Shortlet\Services\DocumentIntakeDrafter;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
@@ -81,15 +87,35 @@ class B5Bootstrap
         }
     }
 
-    /** B3/B4 provisioning + B2 levy seams: default fakes, rebound at integration. */
+    /**
+     * Provisioning + levy + ticket seams.
+     *
+     * B3 (Access/Badge/WiFi), B2 (Billing) and B4 (Ops) are complete, so their
+     * seams bind to the real adapters that delegate to the sibling services. The
+     * fakes stay as a bindIf safety net, and the real adapters are bound on
+     * app->booted so they win regardless of module load order. Because booted fires
+     * during app boot (before a test's setUp), a test may still swap a fake
+     * afterwards and that binding wins.
+     */
     private static function bindProvisioningSeams(): void
     {
+        // Fallback fakes (never override an explicit test binding).
         app()->bindIf(GateCodeMinter::class, FakeGateCodeMinter::class);
         app()->bindIf(StayerBadgeIssuer::class, FakeStayerBadgeIssuer::class);
         app()->bindIf(WifiCardIssuer::class, FakeWifiCardIssuer::class);
-        app()->bindIf(TurnoverTickets::class, FakeTurnoverTickets::class);
         app()->bindIf(LevyBilling::class, FakeLevyBilling::class);
+        app()->bindIf(TurnoverTickets::class, FakeTurnoverTickets::class);
         app()->bindIf(UnitTickets::class, FakeUnitTickets::class);
+
+        // Integration: real B3/B2/B4 adapters win over the fakes on boot.
+        app()->booted(function () {
+            app()->bind(GateCodeMinter::class, AccessGateCodeMinter::class);
+            app()->bind(StayerBadgeIssuer::class, BadgeStayerBadgeIssuer::class);
+            app()->bind(WifiCardIssuer::class, WifiCardIssuerAdapter::class);
+            app()->bind(LevyBilling::class, BillingLevyBilling::class);
+            app()->bind(TurnoverTickets::class, OpsTurnoverTickets::class);
+            app()->bind(UnitTickets::class, OpsUnitTickets::class);
+        });
     }
 
     /** B5 owns the tables behind B6's report seams; bind over B6's stubs. */

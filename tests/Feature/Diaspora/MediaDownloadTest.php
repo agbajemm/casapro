@@ -3,6 +3,7 @@
 use App\Modules\Diaspora\Models\OwnerSnapshot;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/../b5_helpers.php';
 
@@ -18,7 +19,7 @@ beforeEach(function () {
     b2_bind_tenant($this->estate);
     $this->owner = b5_owner($this->estate, $this->unit);
 
-    $this->path = 'estates/'.$this->estate->id.'/snapshot/'.\Illuminate\Support\Str::random(8).'.jpg';
+    $this->path = 'estates/'.$this->estate->id.'/snapshot/'.Str::random(8).'.jpg';
     Storage::disk('local')->put($this->path, 'JPEGBYTES');
 
     OwnerSnapshot::withoutEstateScope()->create([
