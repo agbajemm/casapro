@@ -45,5 +45,38 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Canonical error envelope for API clients (CONVENTIONS.md). Applies to
+        // every module uniformly so 422 and friends never leak the framework
+        // default shape (F1 contract-drift finding).
+        $exceptions->render(function (\Illuminate\Validation\ValidationException $e, $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'error' => [
+                        'code' => 'validation_failed',
+                        'message' => $e->getMessage(),
+                        'fields' => $e->errors(),
+                    ],
+                ], 422);
+            }
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, $request) {
+            if (! ($request->is('api/*') || $request->expectsJson())) {
+                return null;
+            }
+
+            $status = $e->getStatusCode();
+            $code = match ($status) {
+                401 => 'unauthenticated',
+                403 => 'forbidden',
+                404 => 'not_found',
+                409 => 'conflict',
+                429 => 'throttled',
+                default => $status >= 500 ? 'server_error' : 'error',
+            };
+
+            return response()->json([
+                'error' => ['code' => $code, 'message' => $e->getMessage() ?: $code],
+            ], $status);
+        });
     })->create();

@@ -60,7 +60,7 @@ it('abuse: rejects a known-breached password on register-invite (422)', function
 
     $this->postJson('/api/v1/auth/register-invite', [
         'token' => $raw, 'name' => 'New Tenant', 'password' => 'password123',
-    ])->assertStatus(422)->assertJsonPath('errors.password.0', fn ($m) => filled($m));
+    ])->assertStatus(422)->assertJsonPath('error.fields.password.0', fn ($m) => filled($m));
 });
 
 it('completes a valid invitation and issues a token', function () {
