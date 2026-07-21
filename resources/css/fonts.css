@@ -1,0 +1,31 @@
+/*
+ * Self-hosted variable fonts (B7). Fraunces (display), Switzer (body/UI),
+ * Spline Sans Mono (codes and money). Binaries live in public/fonts and are
+ * served first-party (font-src 'self' in the CSP, no third-party CDN). Variable
+ * TTFs with weight-axis ranges; font-display: swap keeps text visible while the
+ * face loads and falls through to the stack in --font-* if a file is missing.
+ */
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/Fraunces-Variable.ttf') format('truetype-variations');
+}
+
+@font-face {
+  font-family: 'Switzer';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Switzer-Variable.ttf') format('truetype-variations');
+}
+
+@font-face {
+  font-family: 'Spline Sans Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/SplineSansMono-Variable.ttf') format('truetype-variations');
+}

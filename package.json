@@ -8,6 +8,7 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
+        "@types/dompurify": "^3.0.5",
         "@types/react": "^19.2.17",
         "@types/react-dom": "^19.2.3",
         "@vitejs/plugin-react": "^5.2.0",
@@ -20,6 +21,7 @@
     },
     "dependencies": {
         "@inertiajs/react": "^3.6.1",
+        "dompurify": "^3.4.12",
         "framer-motion": "^12.42.2",
         "qrcode.react": "^4.2.0",
         "react": "^19.2.7",

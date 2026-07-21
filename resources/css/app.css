@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -7,9 +8,10 @@
 @source '../**/*.ts';
 
 /*
- * CasaPro OS design tokens: "Casa Verde and First Light" (PLAYBOOK Section 1).
- * These are the ONLY source of color in the codebase. No raw hex in feature code.
- * Tailwind v4 maps each token to utilities (bg-cp-canopy, text-cp-gold, ...).
+ * CasaPro OS design tokens: "Casa Verde and First Light" (PLAYBOOK Section 1,
+ * R1, SYNTHESIS 2.2). These are the ONLY source of color in the codebase. No raw
+ * hex in feature code. Tailwind v4 maps each token to utilities (bg-cp-canopy,
+ * text-cp-gold, ...). B7 extends, never forks, the seeded palette.
  */
 @theme {
     --color-cp-abyss: #071e17;
@@ -28,18 +30,61 @@
     --font-mono: 'Spline Sans Mono', 'JetBrains Mono', ui-monospace, monospace;
 
     --radius-panel: 22px;
+    --radius-glass-1: 16px;
+    --radius-glass-2: 20px;
+    --radius-glass-3: 24px;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Theme variables (dark default). Glass tier recipe, R1 Section 3.           */
+/* -------------------------------------------------------------------------- */
 :root {
-    /* Glass recipe (dark default) */
     --cp-mist: rgba(255, 255, 255, 0.1);
     --cp-hairline: rgba(255, 255, 255, 0.15);
     --cp-glass-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+
+    /* Tier fills (dark) */
+    --cp-fill-1: rgba(255, 255, 255, 0.08);
+    --cp-fill-2: rgba(255, 255, 255, 0.1);
+    --cp-fill-3: rgba(255, 255, 255, 0.14);
+    --cp-fill-inset: rgba(255, 255, 255, 0.06);
+
+    --cp-blur-1: 12px;
+    --cp-blur-2: 20px;
+    --cp-blur-3: 24px;
+
+    --cp-shadow-1: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --cp-shadow-2: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --cp-shadow-3: 0 16px 48px rgba(0, 0, 0, 0.45), 0 4px 24px rgba(0, 0, 0, 0.3);
+
+    --cp-specular: rgba(255, 255, 255, 0.22);
+    --cp-scrim-strong: rgba(0, 0, 0, 0.25);
+
+    /* Solid surface fills (used by opaque contexts) */
+    --cp-surface-solid: #0c3529;
+    --cp-focus: var(--color-cp-gold);
+
+    color-scheme: dark;
+}
+
+/* Light mode: heavier white fills over porcelain (R1 Section 3). */
+html.light,
+:root[data-theme='light'] {
+    --cp-fill-1: rgba(255, 255, 255, 0.55);
+    --cp-fill-2: rgba(255, 255, 255, 0.6);
+    --cp-fill-3: rgba(255, 255, 255, 0.72);
+    --cp-fill-inset: rgba(255, 255, 255, 0.4);
+    --cp-hairline: rgba(16, 22, 26, 0.12);
+    --cp-specular: rgba(255, 255, 255, 0.65);
+    --cp-scrim-strong: rgba(16, 22, 26, 0.06);
+    --cp-surface-solid: #ffffff;
+    color-scheme: light;
 }
 
 html {
     background-color: var(--color-cp-abyss);
     color: var(--color-cp-porcelain);
+    font-family: var(--font-sans);
 }
 
 html.light {
@@ -47,23 +92,252 @@ html.light {
     color: var(--color-cp-ink);
 }
 
-/* Ambient emerald gradient field (PLAYBOOK Section 1 glass recipe). */
+/* Resident A / A+ / A++ text scale (honors OS text-size intent globally). */
+html[data-text-scale='A+'] {
+    font-size: 112.5%;
+}
+html[data-text-scale='A++'] {
+    font-size: 125%;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Ambient emerald field (R1 Section 4). Painted once, two drifting glows,     */
+/* optional grain. Transform/opacity only; drift pauses under reduced motion.  */
+/* -------------------------------------------------------------------------- */
 .cp-ambient {
     background:
-        radial-gradient(1200px 800px at 15% 10%, rgba(47, 191, 143, 0.08), transparent 60%),
-        radial-gradient(1000px 700px at 85% 90%, rgba(201, 169, 97, 0.06), transparent 60%),
-        linear-gradient(160deg, var(--color-cp-abyss) 0%, var(--color-cp-canopy-2) 100%);
+        linear-gradient(
+            162deg,
+            var(--color-cp-abyss) 0%,
+            var(--color-cp-canopy) 52%,
+            var(--color-cp-canopy-2) 100%
+        );
+}
+html.light .cp-ambient,
+:root[data-theme='light'] .cp-ambient {
+    background: linear-gradient(162deg, #eef0e6 0%, #e9ede2 55%, #e3e9dd 100%);
 }
 
-.cp-glass {
-    background: var(--cp-mist);
-    backdrop-filter: blur(24px) saturate(140%);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
+.cp-ambient-glow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.cp-ambient-glow::before,
+.cp-ambient-glow::after {
+    content: '';
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+}
+.cp-ambient-glow::before {
+    width: 55vw;
+    height: 55vw;
+    top: -12vw;
+    left: -8vw;
+    background: radial-gradient(circle, rgba(47, 191, 143, 0.14), transparent 62%);
+    animation: cp-drift-a 78s ease-in-out infinite alternate;
+}
+.cp-ambient-glow::after {
+    width: 48vw;
+    height: 48vw;
+    bottom: -14vw;
+    right: -6vw;
+    background: radial-gradient(circle, rgba(201, 169, 97, 0.1), transparent 60%);
+    animation: cp-drift-b 92s ease-in-out infinite alternate;
+}
+.cp-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes cp-drift-a {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(6vw, 5vh, 0);
+    }
+}
+@keyframes cp-drift-b {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-5vw, -4vh, 0);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Glass tiers (R1 Section 3). Blur ceiling 24px. Specular rim on tiers 2/3.   */
+/* -------------------------------------------------------------------------- */
+.cp-glass-1,
+.cp-glass-2,
+.cp-glass-3 {
+    position: relative;
     border: 1px solid var(--cp-hairline);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--cp-glass-shadow);
+    background: var(--cp-fill-1);
+}
+.cp-glass-1 {
+    backdrop-filter: blur(var(--cp-blur-1)) saturate(130%);
+    -webkit-backdrop-filter: blur(var(--cp-blur-1)) saturate(130%);
+    border-radius: var(--radius-glass-1);
+    box-shadow: var(--cp-shadow-1);
+}
+.cp-glass-2 {
+    background: var(--cp-fill-2);
+    backdrop-filter: blur(var(--cp-blur-2)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--cp-blur-2)) saturate(140%);
+    border-radius: var(--radius-glass-2);
+    box-shadow: var(--cp-shadow-2);
+}
+.cp-glass-3 {
+    background: var(--cp-fill-3);
+    backdrop-filter: blur(var(--cp-blur-3)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--cp-blur-3)) saturate(140%);
+    border-radius: var(--radius-glass-3);
+    box-shadow: var(--cp-shadow-3);
+}
+/* Specular top rim on floating and modal glass (the one "glass" flourish). */
+.cp-glass-2::before,
+.cp-glass-3::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 0 var(--cp-specular);
 }
 
+/* Nested glass drops blur and becomes a flat translucent fill (R1 ban 1). */
+.cp-glass-inset {
+    background: var(--cp-fill-inset);
+    border: 1px solid var(--cp-hairline);
+    border-radius: var(--radius-glass-1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+
+/* Auto text scrim under text-heavy glass (R1 Decision 4). */
+.cp-scrim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0%, var(--cp-scrim-strong) 100%);
+}
+
+/* prefers-reduced-transparency: swap glass for near-opaque solids (R1 Decision 7). */
+@media (prefers-reduced-transparency: reduce) {
+    .cp-glass-1,
+    .cp-glass-2,
+    .cp-glass-3 {
+        background: #0e3a2d;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    html.light .cp-glass-1,
+    html.light .cp-glass-2,
+    html.light .cp-glass-3 {
+        background: #f4f6ef;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Gate station theme: opaque, no glass, no gradient, no ambient (R1 Section 7)*/
+/* -------------------------------------------------------------------------- */
+:root[data-theme='gate'] {
+    color-scheme: dark;
+    --cp-focus: var(--color-cp-gold);
+}
+:root[data-theme='gate'] body,
+:root[data-theme='gate'] .cp-ambient {
+    background: var(--color-cp-abyss);
+}
+.cp-gate-surface {
+    background: var(--color-cp-canopy);
+    border: 1px solid rgba(246, 243, 236, 0.14);
+    border-radius: 14px;
+}
+:root[data-theme='gate'] .cp-glass-1,
+:root[data-theme='gate'] .cp-glass-2,
+:root[data-theme='gate'] .cp-glass-3 {
+    background: var(--color-cp-canopy);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    border-color: rgba(246, 243, 236, 0.16);
+}
+:root[data-theme='gate'] .cp-glass-2::before,
+:root[data-theme='gate'] .cp-glass-3::before {
+    display: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Console density: drops translucency emphasis on dense surfaces (SYNTHESIS 1.4)*/
+/* -------------------------------------------------------------------------- */
+.cp-console-density .cp-glass-1 {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Focus visibility: gold 2px ring, 2px offset. Never removed (B7 DoD).        */
+/* -------------------------------------------------------------------------- */
+:focus-visible {
+    outline: 2px solid var(--cp-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+:root[data-theme='gate'] :focus-visible {
+    outline-width: 3px;
+}
+
+/* Styleguide worst-case backdrop: the brightest gradient zone (R1 Section 2),
+   the hardest place for glass contrast. Used only by the /styleguide oracle. */
+.cp-bright-zone {
+    background:
+        radial-gradient(60% 80% at 30% 20%, rgba(47, 191, 143, 0.5), transparent 60%),
+        radial-gradient(50% 70% at 80% 80%, rgba(201, 169, 97, 0.45), transparent 60%),
+        linear-gradient(160deg, var(--color-cp-canopy-2), color-mix(in srgb, var(--color-cp-canopy-2) 70%, white));
+}
+
+/* Reveal-on-hold masking for WifiCard password (no plaintext before reveal). */
+.cp-blur-secret {
+    filter: blur(7px);
+    user-select: none;
+}
+
+/* Skeleton shimmer (low-contrast; stilled under reduced motion). */
+.cp-skeleton {
+    background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0.06) 30%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.06) 70%
+    );
+    background-size: 200% 100%;
+    animation: cp-shimmer 1.2s ease-in-out infinite;
+    border-radius: 8px;
+}
+@keyframes cp-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced motion: collapse everything to near-instant. Suppress loops/drift.  */
+/* -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -72,4 +346,15 @@ html.light {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+    .cp-ambient-glow::before,
+    .cp-ambient-glow::after,
+    .cp-skeleton {
+        animation: none !important;
+    }
+}
+/* In-app reduce-motion override (set on <html> by DesignProvider). */
+html[data-reduce-motion='true'] .cp-ambient-glow::before,
+html[data-reduce-motion='true'] .cp-ambient-glow::after,
+html[data-reduce-motion='true'] .cp-skeleton {
+    animation: none !important;
 }

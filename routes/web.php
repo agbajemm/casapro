@@ -9,3 +9,6 @@ use Inertia\Inertia;
  */
 
 Route::get('/', fn () => Inertia::render('Marketing/Landing'))->name('landing');
+
+// Design-system visual oracle (B7 owns the page; QA asserts against it).
+Route::get('/styleguide', fn () => Inertia::render('Marketing/Styleguide'))->name('styleguide');
