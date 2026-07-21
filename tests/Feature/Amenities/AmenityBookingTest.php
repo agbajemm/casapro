@@ -6,6 +6,7 @@ use App\Modules\Amenities\Models\Reservation;
 use App\Modules\Amenities\Models\ReservationPayment;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Services\ReconciliationService;
+use App\Support\Drivers\PaymentDriver;
 
 require_once __DIR__.'/../b2_helpers.php';
 
@@ -82,6 +83,18 @@ it('Amenities takes a paid booking to pending_payment and rides the M4 rail, con
         ->and($payment->unit_id)->toBeNull()
         ->and($payment->invoice_id)->toBeNull();
     expect(ReservationPayment::query()->where('payment_id', $payment->id)->count())->toBeGreaterThanOrEqual(1);
+
+    // B2 seam guarantee 1: estate_id is always set on the booking Payment (autofilled
+    // from the bound TenantContext), so reconciliation and audit are tenant-scoped.
+    expect($payment->estate_id)->toBe($this->estate->id);
+
+    // B2 seam guarantee 2: provider_reference persists the EXACT reference the driver
+    // returned from initializeTransaction, so the webhook matches. Proven by round-
+    // tripping the persisted reference back through the (singleton) driver: a wrong or
+    // null reference would not resolve to the exact charged amount.
+    expect($payment->provider_reference)->not->toBeNull();
+    expect(app(PaymentDriver::class)->verifyTransaction($payment->provider_reference))
+        ->toMatchArray(['status' => 'success', 'amount' => 5_000_000]);
 
     $reservation = Reservation::query()->first();
     expect($reservation->status)->toBe('pending_payment');

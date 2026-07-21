@@ -2,6 +2,7 @@
 
 namespace App\Modules\AI\Providers;
 
+use App\Modules\AI\Community\BroadcastComposerService;
 use App\Modules\AI\Contracts;
 use App\Modules\AI\Contracts\Stubs;
 use App\Modules\AI\Jobs\GenerateDunningDrafts;
@@ -14,6 +15,7 @@ use App\Modules\AI\Policies\AiConversationPolicy;
 use App\Modules\AI\Policies\AiStatusPolicy;
 use App\Modules\AI\Support\HttpMessagesTransport;
 use App\Modules\AI\Support\MessagesTransport;
+use App\Modules\Community\Contracts\BroadcastComposer;
 use App\Modules\Core\Automation\ScheduleRegistrar;
 use App\Modules\Core\Models\Estate;
 use App\Modules\Messaging\Contracts\CatchUpSummarizer;
@@ -96,25 +98,28 @@ class AiServiceProvider extends ServiceProvider
             RateLimiter::for('public-tour', fn ($request) => Limit::perMinute(20)->by($request->ip()));
         }
 
-        $this->bindMessagingSeams();
+        $this->bindProvidedSeams();
         $this->registerSchedule();
     }
 
     /**
-     * Seams B6 PROVIDES to B8 Messaging. B8 binds disabled stubs in its own
-     * register(); we bind the real fast-tier services in a booted() callback so we
-     * are the last writer and win regardless of module load order. Kept identical
-     * in the ai_disabled degradation.
+     * Seams B6 PROVIDES to sibling modules (B8 Messaging catch-up/report-triage,
+     * B4 Community broadcast composer). Each owning module binds a disabled stub in
+     * its own boot; we bind the real service in a booted() callback so we are the
+     * last writer and win regardless of module load order. Every one keeps the
+     * ai_disabled degradation byte identical to the stub it replaces.
      */
-    private function bindMessagingSeams(): void
+    private function bindProvidedSeams(): void
     {
-        if (! interface_exists(CatchUpSummarizer::class)) {
-            return; // Messaging module not present.
-        }
-
         $this->app->booted(function () {
-            $this->app->bind(CatchUpSummarizer::class, CatchUpSummarizerService::class);
-            $this->app->bind(ReportTriage::class, ReportTriageService::class);
+            if (interface_exists(CatchUpSummarizer::class)) {
+                $this->app->bind(CatchUpSummarizer::class, CatchUpSummarizerService::class);
+                $this->app->bind(ReportTriage::class, ReportTriageService::class);
+            }
+
+            if (interface_exists(BroadcastComposer::class)) {
+                $this->app->bind(BroadcastComposer::class, BroadcastComposerService::class);
+            }
         });
     }
 

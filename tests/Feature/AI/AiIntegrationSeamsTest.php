@@ -90,6 +90,53 @@ it('classifies a reported message through the batch dispatcher', function () {
     expect($result['severity'])->toBe('high');
 });
 
+/* B4 Community broadcast composer: B6 binds the real composer over B4's stub. */
+
+it('binds B6 real broadcast composer over B4 disabled stub', function () {
+    expect(app(\App\Modules\Community\Contracts\BroadcastComposer::class))
+        ->toBeInstanceOf(\App\Modules\AI\Community\BroadcastComposerService::class);
+});
+
+it('keeps the broadcast ai_disabled degradation identical with no key', function () {
+    config()->set('ai.key', null);
+    $estate = makeEstate();
+    bindTenant($estate);
+
+    $result = app(\App\Modules\Community\Contracts\BroadcastComposer::class)
+        ->draft($estate->id, ['Water outage Sunday 9am to 12pm']);
+
+    expect($result['status'])->toBe('ai_disabled');
+    expect($result['message'])->toBe('AI drafting needs CasaPro Intelligence. Write your broadcast below and send it now.');
+});
+
+it('drafts a broadcast envelope against the fake transport when enabled', function () {
+    aiEnable();
+    aiFakeTransport()->queueText('{"formal":"Please note the water outage on Sunday.","warm":"Hey neighbours, quick heads up about Sunday water works."}');
+
+    $estate = makeEstate();
+    bindTenant($estate);
+
+    $result = app(\App\Modules\Community\Contracts\BroadcastComposer::class)
+        ->draft($estate->id, ['Water outage Sunday 9am to 12pm']);
+
+    expect($result['status'])->toBe('ok');
+    expect($result['body'])->toContain('water outage');
+    expect($result['title'])->toBe('Water outage Sunday 9am to 12pm');
+});
+
+/* Consumed seams resolve the sibling modules' real adapters (bindIf precedence). */
+
+it('resolves B4/Ops/Amenities real adapters over B6 consumed-seam stubs', function () {
+    expect(app(\App\Modules\AI\Contracts\Announcements::class))
+        ->not->toBeInstanceOf(\App\Modules\AI\Contracts\Stubs\AnnouncementsStub::class);
+    expect(app(\App\Modules\AI\Contracts\TicketCreation::class))
+        ->not->toBeInstanceOf(\App\Modules\AI\Contracts\Stubs\TicketCreationStub::class);
+    expect(app(\App\Modules\AI\Contracts\AmenityService::class))
+        ->not->toBeInstanceOf(\App\Modules\AI\Contracts\Stubs\AmenityServiceStub::class);
+    expect(app(\App\Modules\AI\Contracts\ManagerData::class))
+        ->not->toBeInstanceOf(\App\Modules\AI\Contracts\Stubs\ManagerDataStub::class);
+});
+
 /* B5 report writers bind over B6's stubs. */
 
 it('resolves B5 real writers over the B6 report stubs', function () {
