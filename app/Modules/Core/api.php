@@ -130,11 +130,18 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'throttle:throttle.default'
     Route::get('/me/estates', [MeController::class, 'estates']);
     Route::get('/me/occupancies', [MeController::class, 'occupancies']);
 
+    // Uploads accept any authenticated token; a restricted stayer token is
+    // confined to the stayer_id/selfie scopes inside the controller (B5 /stay/*
+    // identity capture). Full-token scopes (message, avatar, ...) reject a
+    // stayer token there.
+    Route::post('/uploads', [UploadController::class, 'store']);
+
     // Full-token surfaces (a restricted stayer token is rejected at 403).
     Route::middleware(EnsureTokenAbilities::class.':full')->group(function () {
         Route::get('/me/notification-preferences', [MeController::class, 'notificationPreferences']);
         Route::put('/me/notification-preferences', [MeController::class, 'updateNotificationPreferences']);
 
+        Route::get('/me/devices', [DeviceController::class, 'index']);
         Route::post('/me/devices', [DeviceController::class, 'store']);
         Route::delete('/me/devices/{device}', [DeviceController::class, 'destroy']);
 
@@ -154,8 +161,6 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'throttle:throttle.default'
         Route::post('/me/data-export', [NdprController::class, 'createExport'])->middleware([RequireStepUp::class, 'throttle:throttle.auth']);
         Route::get('/me/data-export', [NdprController::class, 'showExport']);
         Route::post('/me/deletion-request', [NdprController::class, 'deletionRequest'])->middleware([RequireStepUp::class, 'throttle:throttle.auth']);
-
-        Route::post('/uploads', [UploadController::class, 'store']);
     });
 });
 

@@ -4,6 +4,7 @@ namespace App\Modules\Core\Services;
 
 use App\Models\User;
 use App\Modules\Core\Models\DeletionRequest;
+use App\Modules\Core\Models\UserDevice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -32,8 +33,10 @@ class AnonymizationService
                     'password' => bin2hex(random_bytes(24)),
                 ])->save();
 
-                // Revoke all tokens on anonymization.
+                // Revoke all tokens and destroy the push device registry (PII)
+                // on anonymization.
                 $user->tokens()->delete();
+                UserDevice::where('user_id', $user->id)->delete();
             }
 
             $requestRow->forceFill([

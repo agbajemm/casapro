@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Core\Services\UploadService;
+use App\Modules\Identity\Models\Unit;
+use App\Modules\Identity\Models\UnitOccupancy;
 use Illuminate\Validation\ValidationException;
 
 it('issues an upload token for a valid scope', function () {
@@ -79,9 +81,9 @@ it('accepts the shortlet identity and evidence scopes at the image cap', functio
 it('a restricted stayer token may upload only for stayer_id and selfie', function () {
     $estate = makeEstate();
     bindTenant($estate);
-    $unit = \App\Modules\Identity\Models\Unit::create(['label' => 'B-7']);
+    $unit = Unit::create(['label' => 'B-7']);
     $stayer = memberOf($estate, 'stayer');
-    $occupancy = \App\Modules\Identity\Models\UnitOccupancy::create([
+    $occupancy = UnitOccupancy::create([
         'unit_id' => $unit->id, 'user_id' => $stayer->id, 'role' => 'shortlet_guest', 'starts_at' => now(), 'status' => 'active',
     ]);
     $token = $stayer->createToken('stayer', ['stay:'.$occupancy->id, 'me:badge', 'me:wifi'])->plainTextToken;

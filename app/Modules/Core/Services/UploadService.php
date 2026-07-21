@@ -16,7 +16,10 @@ use Illuminate\Validation\ValidationException;
  */
 class UploadService
 {
-    /** Per-scope allowlist: max bytes and accepted mime prefixes. */
+    /**
+     * Per-scope allowlist: max bytes (the ceiling), accepted mime prefixes, and
+     * optional per-mime caps (mime prefix => bytes) for mixed-type scopes.
+     */
     private const SCOPES = [
         'avatar' => ['max' => 8_388_608, 'mimes' => ['image/']],
         'badge' => ['max' => 8_388_608, 'mimes' => ['image/']],
@@ -26,7 +29,21 @@ class UploadService
         'gate' => ['max' => 8_388_608, 'mimes' => ['image/']],
         'csv' => ['max' => 10_485_760, 'mimes' => ['text/csv', 'text/plain']],
         'move_flow' => ['max' => 8_388_608, 'mimes' => ['image/']],
+        // M14 messaging attachments (B8): images 8MB, PDF 20MB, mp4 video 25MB.
+        'message' => [
+            'max' => 26_214_400,
+            'mimes' => ['image/', 'application/pdf', 'video/mp4'],
+            'mime_caps' => ['image/' => 8_388_608, 'application/pdf' => 20_971_520, 'video/mp4' => 26_214_400],
+        ],
+        // Shortlet identity capture and evidence (B5): image/* at the image cap.
+        'stayer_id' => ['max' => 8_388_608, 'mimes' => ['image/']],
+        'selfie' => ['max' => 8_388_608, 'mimes' => ['image/']],
+        'deposit_evidence' => ['max' => 8_388_608, 'mimes' => ['image/']],
+        'snapshot' => ['max' => 8_388_608, 'mimes' => ['image/']],
     ];
+
+    /** Scopes a restricted stayer OTP token may upload for (B5 /stay/* capture). */
+    public const STAYER_SCOPES = ['stayer_id', 'selfie'];
 
     public function __construct(private TenantContext $tenant) {}
 
@@ -41,12 +58,14 @@ class UploadService
 
         $rules = self::SCOPES[$scope];
 
-        if ($size > $rules['max']) {
-            throw ValidationException::withMessages(['size' => 'File exceeds the size cap for this scope.']);
-        }
-
         if (! $this->mimeAllowed($mime, $rules['mimes'])) {
             throw ValidationException::withMessages(['mime' => 'This file type is not permitted for this scope.']);
+        }
+
+        // Enforce the per-mime cap where a scope mixes types (e.g. message),
+        // else the scope ceiling.
+        if ($size > $this->capFor($rules, $mime)) {
+            throw ValidationException::withMessages(['size' => 'File exceeds the size cap for this scope.']);
         }
 
         // Per-user rate ceiling to bound storage-exhaustion abuse (SECURITY.md 10).
@@ -63,7 +82,7 @@ class UploadService
             'estate_id' => $this->tenant->id(),
             'scope' => $scope,
             'claimed_mime' => $mime,
-            'max_bytes' => $rules['max'],
+            'max_bytes' => $this->capFor($rules, $mime),
             'expires_at' => now()->addMinutes(15),
         ]);
 
@@ -100,5 +119,17 @@ class UploadService
         }
 
         return false;
+    }
+
+    /** The applicable byte cap: the per-mime cap where set, else the scope ceiling. */
+    private function capFor(array $rules, string $mime): int
+    {
+        foreach ($rules['mime_caps'] ?? [] as $prefix => $cap) {
+            if (str_starts_with($mime, $prefix)) {
+                return $cap;
+            }
+        }
+
+        return $rules['max'];
     }
 }

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserDevice extends Model
 {
     protected $fillable = [
-        'user_id', 'fcm_token', 'platform', 'model', 'app_version', 'last_seen_at',
+        'user_id', 'fcm_token', 'device_install_id', 'platform', 'model', 'app_version', 'last_seen_at',
     ];
 
     protected function casts(): array

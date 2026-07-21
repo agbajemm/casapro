@@ -88,11 +88,7 @@ class MeController extends ApiController
             NotificationPreference::defaults(),
         );
 
-        return $this->data([
-            'channels' => $pref->channels,
-            'categories' => $pref->categories,
-            'quiet_hours' => $pref->quiet_hours,
-        ]);
+        return $this->data($this->preferencePayload($pref));
     }
 
     /** PUT /api/v1/me/notification-preferences (partial) */
@@ -105,6 +101,8 @@ class MeController extends ApiController
             'channels.push' => ['sometimes', 'boolean'],
             'categories' => ['sometimes', 'array'],
             'quiet_hours' => ['sometimes', 'nullable', 'array'],
+            // Push (B9): the community-copy preview level (push.md Section 2).
+            'preview_level' => ['sometimes', 'in:full,sender,generic'],
         ]);
 
         $pref = NotificationPreference::firstOrCreate(
@@ -116,12 +114,25 @@ class MeController extends ApiController
             'channels' => array_merge($pref->channels ?? [], $validated['channels'] ?? []),
             'categories' => array_merge($pref->categories ?? [], $validated['categories'] ?? []),
             'quiet_hours' => array_key_exists('quiet_hours', $validated) ? $validated['quiet_hours'] : $pref->quiet_hours,
-        ])->save();
-
-        return $this->data([
-            'channels' => $pref->channels,
-            'categories' => $pref->categories,
-            'quiet_hours' => $pref->quiet_hours,
         ]);
+
+        if (array_key_exists('preview_level', $validated)) {
+            $pref->preview_level = $validated['preview_level'];
+        }
+
+        $pref->save();
+
+        return $this->data($this->preferencePayload($pref));
+    }
+
+    private function preferencePayload(NotificationPreference $pref): array
+    {
+        return [
+            'channels' => $pref->channels,
+            // Every push category exposes its push key (B9), defaulting to on.
+            'categories' => $pref->categoriesWithPush(),
+            'quiet_hours' => $pref->quiet_hours,
+            'preview_level' => $pref->previewLevel(),
+        ];
     }
 }
