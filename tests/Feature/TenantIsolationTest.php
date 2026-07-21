@@ -14,23 +14,23 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 
-function makeEstate(string $slug): Estate
+function isoMakeEstate(string $slug): Estate
 {
     return Estate::create(['slug' => $slug, 'name' => ucfirst($slug), 'type' => 'gated_estate']);
 }
 
-function makeUnitFor(Estate $estate, string $label): Unit
+function isoMakeUnitFor(Estate $estate, string $label): Unit
 {
     return Unit::withoutEstateScope()->create(['estate_id' => $estate->id, 'label' => $label]);
 }
 
 it('scopes tenant model queries to the bound estate', function () {
-    $a = makeEstate('estate-a');
-    $b = makeEstate('estate-b');
+    $a = isoMakeEstate('estate-a');
+    $b = isoMakeEstate('estate-b');
 
-    makeUnitFor($a, 'A1');
-    makeUnitFor($a, 'A2');
-    makeUnitFor($b, 'B1');
+    isoMakeUnitFor($a, 'A1');
+    isoMakeUnitFor($a, 'A2');
+    isoMakeUnitFor($b, 'B1');
 
     app(TenantContext::class)->set($a);
 
@@ -43,7 +43,7 @@ it('scopes tenant model queries to the bound estate', function () {
 });
 
 it('auto-fills estate_id on create from the bound context', function () {
-    $a = makeEstate('estate-a');
+    $a = isoMakeEstate('estate-a');
     app(TenantContext::class)->set($a);
 
     $unit = Unit::create(['label' => 'C1']);
@@ -56,10 +56,10 @@ it('refuses to create tenant rows with no bound estate', function () {
 })->throws(MissingTenantException::class);
 
 it('exposes unscoped queries only through withoutEstateScope', function () {
-    $a = makeEstate('estate-a');
-    $b = makeEstate('estate-b');
-    makeUnitFor($a, 'A1');
-    makeUnitFor($b, 'B1');
+    $a = isoMakeEstate('estate-a');
+    $b = isoMakeEstate('estate-b');
+    isoMakeUnitFor($a, 'A1');
+    isoMakeUnitFor($b, 'B1');
 
     app(TenantContext::class)->set($a);
 
@@ -70,8 +70,8 @@ it('rejects API access to an estate the user does not belong to', function () {
     Route::middleware(['api', 'auth:sanctum', 'estate'])
         ->get('/api/test-tenancy', fn () => response()->json(['estate' => app(TenantContext::class)->id()]));
 
-    $a = makeEstate('estate-a');
-    $b = makeEstate('estate-b');
+    $a = isoMakeEstate('estate-a');
+    $b = isoMakeEstate('estate-b');
 
     $member = User::create(['name' => 'Member', 'email' => 'm@test.dev', 'password' => 'secretpass']);
     $a->members()->attach($member->id, ['role' => 'resident', 'status' => 'active']);
@@ -87,8 +87,8 @@ it('rejects API access to an estate the user does not belong to', function () {
 });
 
 it('lists only the estates a user belongs to via /api/v1/me/estates', function () {
-    $a = makeEstate('estate-a');
-    $b = makeEstate('estate-b');
+    $a = isoMakeEstate('estate-a');
+    $b = isoMakeEstate('estate-b');
 
     $user = User::create(['name' => 'U', 'email' => 'u@test.dev', 'password' => 'secretpass']);
     $a->members()->attach($user->id, ['role' => 'resident', 'status' => 'active']);

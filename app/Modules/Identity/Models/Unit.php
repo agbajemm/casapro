@@ -15,7 +15,7 @@ class Unit extends Model
 {
     use BelongsToEstate, SoftDeletes;
 
-    protected $fillable = ['estate_id', 'building_id', 'label', 'floor', 'type', 'sqm'];
+    protected $fillable = ['estate_id', 'building_id', 'block', 'label', 'floor', 'type', 'sqm'];
 
     public function building(): BelongsTo
     {

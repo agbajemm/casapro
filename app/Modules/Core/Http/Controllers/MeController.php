@@ -2,25 +2,33 @@
 
 namespace App\Modules\Core\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Core\Models\NotificationPreference;
+use App\Modules\Core\Services\TwoFactorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Spatie\Permission\PermissionRegistrar;
 
-class MeController extends Controller
+class MeController extends ApiController
 {
+    public function __construct(private TwoFactorService $twoFactor) {}
+
     /** GET /api/v1/me */
     public function show(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        return response()->json([
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'locale' => $user->locale,
-            ],
+        app(PermissionRegistrar::class)->setPermissionsTeamId(0);
+        $isHqAdmin = $user->hasRole('hq_admin');
+
+        return $this->data([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'avatar_url' => null,
+            'locale' => $user->locale,
+            'totp_enabled' => $this->twoFactor->isEnabled($user),
+            'is_hq_admin' => $isHqAdmin,
         ]);
     }
 
@@ -30,23 +38,31 @@ class MeController extends Controller
         $estates = $request->user()->estates()
             ->wherePivot('status', 'active')
             ->get()
-            ->map(fn ($estate) => [
-                'id' => $estate->id,
-                'slug' => $estate->slug,
-                'name' => $estate->name,
-                'type' => $estate->type,
-                'role' => $estate->pivot->role,
-            ])
+            ->groupBy('id')
+            ->map(function ($group) {
+                $estate = $group->first();
+
+                return [
+                    'estate_id' => $estate->id,
+                    'name' => $estate->name,
+                    'slug' => $estate->slug,
+                    'type' => $estate->type,
+                    'roles' => $group->pluck('pivot.role')->unique()->values(),
+                    'branding' => [
+                        'accent_hex' => $estate->branding['accent_hex'] ?? null,
+                        'logo_url' => null,
+                    ],
+                ];
+            })
             ->values();
 
-        return response()->json(['data' => $estates]);
+        return $this->data($estates);
     }
 
     /** GET /api/v1/me/occupancies */
     public function occupancies(Request $request): JsonResponse
     {
         $occupancies = $request->user()->occupancies()
-            ->where('status', 'active')
             ->with(['unit' => fn ($q) => $q->withoutGlobalScope('estate')])
             ->get()
             ->map(fn ($o) => [
@@ -55,11 +71,57 @@ class MeController extends Controller
                 'unit_id' => $o->unit_id,
                 'unit_label' => $o->unit?->label,
                 'role' => $o->role,
+                'status' => $o->status,
                 'starts_at' => $o->starts_at?->toIso8601String(),
                 'ends_at' => $o->ends_at?->toIso8601String(),
             ])
             ->values();
 
-        return response()->json(['data' => $occupancies]);
+        return $this->data($occupancies);
+    }
+
+    /** GET /api/v1/me/notification-preferences */
+    public function notificationPreferences(Request $request): JsonResponse
+    {
+        $pref = NotificationPreference::firstOrCreate(
+            ['user_id' => $request->user()->id, 'estate_id' => null],
+            NotificationPreference::defaults(),
+        );
+
+        return $this->data([
+            'channels' => $pref->channels,
+            'categories' => $pref->categories,
+            'quiet_hours' => $pref->quiet_hours,
+        ]);
+    }
+
+    /** PUT /api/v1/me/notification-preferences (partial) */
+    public function updateNotificationPreferences(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'channels' => ['sometimes', 'array'],
+            'channels.in_app' => ['sometimes', 'boolean'],
+            'channels.email' => ['sometimes', 'boolean'],
+            'channels.push' => ['sometimes', 'boolean'],
+            'categories' => ['sometimes', 'array'],
+            'quiet_hours' => ['sometimes', 'nullable', 'array'],
+        ]);
+
+        $pref = NotificationPreference::firstOrCreate(
+            ['user_id' => $request->user()->id, 'estate_id' => null],
+            NotificationPreference::defaults(),
+        );
+
+        $pref->fill([
+            'channels' => array_merge($pref->channels ?? [], $validated['channels'] ?? []),
+            'categories' => array_merge($pref->categories ?? [], $validated['categories'] ?? []),
+            'quiet_hours' => array_key_exists('quiet_hours', $validated) ? $validated['quiet_hours'] : $pref->quiet_hours,
+        ])->save();
+
+        return $this->data([
+            'channels' => $pref->channels,
+            'categories' => $pref->categories,
+            'quiet_hours' => $pref->quiet_hours,
+        ]);
     }
 }

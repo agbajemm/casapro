@@ -1,8 +1,15 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Modules\Core\Automation\ScheduleRegistrar;
+use Illuminate\Console\Scheduling\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+ * Orchestrator-owned scheduler wiring (PLAYBOOK 7A). ScheduleRegistrar is the
+ * single canonical registry; modules register recurring jobs through it and
+ * never edit this file. Command classes register in bootstrap/app.php
+ * (withCommands).
+ */
+
+app()->booted(function () {
+    (new ScheduleRegistrar)(app(Schedule::class));
+});

@@ -107,6 +107,13 @@ class DatabaseSeeder extends Seeder
         );
 
         $registrar->setPermissionsTeamId(null);
+
+        // Module seeders (Phase 3+). Additive and idempotent on the base above.
+        $this->call([
+            \App\Modules\Core\Database\Seeders\CoreSeeder::class,
+            \App\Modules\Core\Database\Seeders\AutomationSeeder::class,
+            \App\Modules\Identity\Database\Seeders\IdentitySeeder::class,
+        ]);
     }
 
     private function user(string $name, string $email, string $password): User

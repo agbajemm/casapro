@@ -1,0 +1,8 @@
+{
+  "category": "plumbing",
+  "priority": "high",
+  "likely_asset": "kitchen sink",
+  "suggested_assignee": "facility",
+  "emergency": false,
+  "draft_response": "Thanks for reporting this. A facility officer will be assigned to your kitchen sink issue shortly."
+}

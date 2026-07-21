@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        \App\Modules\Core\Console\AuditVerifyCommand::class,
+        // AuditAnchorCommand and ApprovalsNudgeCommand join here when B1
+        // delivers them (schedule names already reserved in ScheduleRegistrar).
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             HandleInertiaRequests::class,
@@ -20,6 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'estate' => ResolveEstate::class,
+        ]);
+
+        // Tenant scope MUST bind before route-model binding resolves models,
+        // or a cross-estate id leaks through implicit binding (B1 isolation
+        // finding; the runtime pin in the Core module remains as belt and
+        // braces).
+        $middleware->priority([
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\Auth\Middleware\Authenticate::class,
+            ResolveEstate::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
