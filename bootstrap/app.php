@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Modules\Core\Console\AuditAnchorCommand::class,
         \App\Modules\Core\Console\ApprovalsNudgeCommand::class,
         \App\Modules\Messaging\Console\PurgeAgedMessagesCommand::class,
+        \App\Modules\Badge\Console\RotateBadgeTokensCommand::class,
+        \App\Modules\Wifi\Console\WifiRotationRemindersCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [

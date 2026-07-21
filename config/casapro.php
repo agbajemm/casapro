@@ -31,6 +31,12 @@ return [
         'antivirus' => [
             'enabled' => env('ANTIVIRUS_ENABLED', false),
         ],
+        'badge' => [
+            'rotation_enabled' => env('BADGE_ROTATION_ENABLED', true),
+        ],
+        'wifi' => [
+            'rotation_reminders_enabled' => env('WIFI_ROTATION_REMINDERS_ENABLED', true),
+        ],
     ],
 
     // Polling fallback interval (seconds) when realtime is disabled.
