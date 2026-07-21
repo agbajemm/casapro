@@ -28,9 +28,13 @@ class PaymentController extends ApiController
             return $this->error('forbidden', 'Not permitted.', [], 403);
         }
 
-        $autoMatched = Payment::query()->where('status', 'success')->count();
+        // The billing reconciliation surface is about invoice-destined money only.
+        // Amenity-booking payments (purpose=amenity_booking, unit_id/invoice_id
+        // NULL, B4 seam) settle against a reservation, never a wallet or invoice,
+        // so they are excluded here and can never land in the Match/Reject queue.
+        $autoMatched = Payment::query()->where('purpose', 'invoice')->where('status', 'success')->count();
 
-        $unmatched = Payment::query()->where('status', 'unmatched')->orderByDesc('id')->limit(100)->get()
+        $unmatched = Payment::query()->where('purpose', 'invoice')->where('status', 'unmatched')->orderByDesc('id')->limit(100)->get()
             ->map(fn (Payment $p) => [
                 'payment_id' => $p->id,
                 'unit_id' => $p->unit_id,
