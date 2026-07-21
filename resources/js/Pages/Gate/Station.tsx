@@ -30,6 +30,8 @@ interface Props {
 interface Verdict {
   verdict: 'allow' | 'deny';
   reason?: string;
+  purpose?: string | null;
+  entry_grant?: boolean;
   visitor?: { name?: string } | null;
   unit?: { label?: string } | null;
   host?: { name?: string } | null;
@@ -108,6 +110,30 @@ function VerifyView({ post, offline }: { post: (p: string, b: unknown) => Promis
 
   if (verdict) {
     const allow = verdict.verdict === 'allow';
+
+    // A valid delivery code is arrival-log-only, never an entry grant
+    // (SECURITY.md 17 control 2). Show a distinct "log arrival" panel, not the
+    // entry verdict flood; entry resolves to resident approval or standing policy.
+    if (allow && verdict.entry_grant === false) {
+      return (
+        <div className="rounded-2xl bg-cp-canopy p-8 text-center text-cp-porcelain">
+          <div className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-full bg-cp-gold/20">
+            <CarIcon size={56} />
+          </div>
+          <p className="text-5xl font-black tracking-tight text-cp-gold-soft">DELIVERY</p>
+          <p className="mt-2 text-xl font-semibold">Valid code. Log arrival and notify the resident.</p>
+          {verdict.unit?.label && <p className="mt-4 text-2xl font-bold">Unit {verdict.unit.label}</p>}
+          <p className="mt-4 rounded-lg bg-cp-amber/15 px-4 py-2 text-sm text-cp-amber">
+            This is not an entry grant. Entry needs the resident's approval or their standing drop policy.
+          </p>
+          <div className="mt-8 flex flex-col gap-3">
+            <CasaButton variant="primary" size="gate" onClick={reset}>Delivery: log arrival</CasaButton>
+            <CasaButton variant="ghost" size="gate" onClick={reset}>Next visitor</CasaButton>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={`rounded-2xl p-8 text-center ${allow ? 'bg-cp-jade text-cp-ink' : 'bg-cp-coral text-cp-porcelain'}`}>
         <div className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-full bg-black/15">

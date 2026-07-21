@@ -180,6 +180,31 @@ it('looks up a resident vehicle by plate', function () {
         ->assertJsonPath('data.vehicle.make', 'Toyota');
 });
 
+it('never grants entry on a valid delivery code (entry-approval invariant)', function () {
+    // A purpose:delivery code minted through the M2 engine (Addendum C, SECURITY.md 17).
+    $code = $this->withToken(b3_token($this->resident))
+        ->postJson('/api/v1/access-codes', ['type' => 'single', 'purpose' => 'delivery', 'unit_id' => $this->unit->id], b3_headers($this->estate, 'delivery-key-1'))
+        ->json('data.code');
+
+    // Verifying it is allow-but-log-only: valid code, entry_grant false, so the
+    // Gate Station logs arrival and notifies the resident, never opens a barrier.
+    $resp = $this->withToken(b3_token($this->security))
+        ->postJson('/api/v1/gate/verify', ['input' => $code], b3_headers($this->estate))
+        ->assertOk()
+        ->assertJsonPath('data.verdict', 'allow')
+        ->assertJsonPath('data.purpose', 'delivery')
+        ->assertJsonPath('data.entry_grant', false);
+
+    // Every other purpose keeps entry_grant true.
+    $visitorCode = $this->withToken(b3_token($this->resident))
+        ->postJson('/api/v1/access-codes', ['type' => 'single', 'purpose' => 'visitor', 'unit_id' => $this->unit->id], b3_headers($this->estate, 'delivery-key-2'))
+        ->json('data.code');
+    $this->withToken(b3_token($this->security))
+        ->postJson('/api/v1/gate/verify', ['input' => $visitorCode], b3_headers($this->estate))
+        ->assertJsonPath('data.verdict', 'allow')
+        ->assertJsonPath('data.entry_grant', true);
+});
+
 it('sweeps codes and badges on occupancy close via the shared action registry', function () {
     // Seed the stock rule that B1 ships (AutomationSeeder) for this estate.
     AutomationRule::withoutEstateScope()->create([

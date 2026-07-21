@@ -182,9 +182,17 @@ class GateVerificationService
         $unit = $code?->unit;
         $visitor = $code?->visitor;
 
+        // Entry-approval invariant (SECURITY.md 17 control 2, deliveries.md): a
+        // valid `purpose: delivery` code is arrival-log-only, never an entry grant.
+        // The Gate Station treats entry_grant=false as "log arrival, notify the
+        // resident"; entry resolves to resident approval or standing policy.
+        $isDelivery = $code?->purpose === 'delivery';
+
         $payload = [
             'verdict' => 'allow',
             'reason' => $reason,
+            'purpose' => $code?->purpose,
+            'entry_grant' => ! $isDelivery,
             'visitor' => $visitor ? [
                 'name' => $visitor->name,
                 'photo_url' => $visitor->photo_path ? URL::temporarySignedRoute(

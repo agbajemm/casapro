@@ -17,7 +17,7 @@ class StoreAccessCodeRequest extends FormRequest
     {
         return [
             'type' => ['required', 'in:single,multi,recurring'],
-            'purpose' => ['required', 'in:visitor,move,tour,stayer'],
+            'purpose' => ['required', 'in:visitor,move,tour,stayer,delivery'],
             'unit_id' => ['nullable', 'integer'],
             'occupancy_id' => ['nullable', 'integer'],
             'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000'],
