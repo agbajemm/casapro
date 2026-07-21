@@ -37,6 +37,13 @@ return [
         'wifi' => [
             'rotation_reminders_enabled' => env('WIFI_ROTATION_REMINDERS_ENABLED', true),
         ],
+        'locker' => [
+            'driver' => env('LOCKER_DRIVER'),
+        ],
+        'deliveries' => [
+            'custody_sweep_enabled' => env('DELIVERIES_CUSTODY_SWEEP_ENABLED', true),
+            'pii_purge_enabled' => env('DELIVERIES_PII_PURGE_ENABLED', true),
+        ],
     ],
 
     // Polling fallback interval (seconds) when realtime is disabled.

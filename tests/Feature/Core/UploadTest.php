@@ -98,6 +98,35 @@ it('a restricted stayer token may upload only for stayer_id and selfie', functio
     $this->withHeaders($headers)->postJson('/api/v1/uploads', ['scope' => 'avatar', 'filename' => 'a.jpg', 'mime' => 'image/jpeg', 'size' => 1_000_000])->assertStatus(403);
 });
 
+it('lets gate/estate staff upload a delivery_parcel (Parcel Snap) but rejects a stayer token', function () {
+    $estate = makeEstate();
+    bindTenant($estate);
+    $guard = memberOf($estate, 'security');
+    $headers = bearer($guard);
+
+    // Guard photo at the image cap.
+    $this->withHeaders($headers)->postJson('/api/v1/uploads', ['scope' => 'delivery_parcel', 'filename' => 'parcel.jpg', 'mime' => 'image/jpeg', 'size' => 2_000_000])
+        ->assertCreated()->assertJsonPath('data.max_bytes', 8_388_608);
+    // Waybill PDF up to 10MB.
+    $this->withHeaders($headers)->postJson('/api/v1/uploads', ['scope' => 'delivery_parcel', 'filename' => 'waybill.pdf', 'mime' => 'application/pdf', 'size' => 10_000_000])
+        ->assertCreated()->assertJsonPath('data.max_bytes', 10_485_760);
+    // An 11MB waybill exceeds the PDF cap.
+    $this->withHeaders($headers)->postJson('/api/v1/uploads', ['scope' => 'delivery_parcel', 'filename' => 'big.pdf', 'mime' => 'application/pdf', 'size' => 11_000_000])
+        ->assertStatus(422);
+
+    // Full-token only: a restricted stayer token cannot reach the parcel scope.
+    $unit = \App\Modules\Identity\Models\Unit::create(['label' => 'B-7']);
+    $stayer = memberOf($estate, 'stayer');
+    $occupancy = \App\Modules\Identity\Models\UnitOccupancy::create([
+        'unit_id' => $unit->id, 'user_id' => $stayer->id, 'role' => 'shortlet_guest', 'starts_at' => now(), 'status' => 'active',
+    ]);
+    app('auth')->forgetGuards();
+    $stayerToken = $stayer->createToken('stayer', ['stay:'.$occupancy->id, 'me:badge', 'me:wifi'])->plainTextToken;
+    $this->withHeaders(['Authorization' => 'Bearer '.$stayerToken])
+        ->postJson('/api/v1/uploads', ['scope' => 'delivery_parcel', 'filename' => 'p.jpg', 'mime' => 'image/jpeg', 'size' => 1_000_000])
+        ->assertStatus(403);
+});
+
 it('a full login token may upload for the message scope', function () {
     $estate = makeEstate();
     $user = memberOf($estate, 'resident');

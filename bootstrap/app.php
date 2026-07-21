@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Modules\Messaging\Console\PurgeAgedMessagesCommand::class,
         \App\Modules\Badge\Console\RotateBadgeTokensCommand::class,
         \App\Modules\Wifi\Console\WifiRotationRemindersCommand::class,
+        \App\Modules\Deliveries\Console\CustodyAgingSweepCommand::class,
+        \App\Modules\Deliveries\Console\PurgeDeliveryPiiCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [

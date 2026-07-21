@@ -128,6 +128,7 @@ class DatabaseSeeder extends Seeder
             \App\Modules\Diaspora\Database\Seeders\DiasporaSeeder::class,
             \App\Modules\Tours\Database\Seeders\ToursSeeder::class,
             \App\Modules\Push\Database\Seeders\PushSeeder::class,
+            \App\Modules\Deliveries\Database\Seeders\DeliverySeeder::class,
         ]);
     }
 

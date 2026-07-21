@@ -35,6 +35,13 @@ class UploadService
             'mimes' => ['image/', 'application/pdf', 'video/mp4'],
             'mime_caps' => ['image/' => 8_388_608, 'application/pdf' => 20_971_520, 'video/mp4' => 26_214_400],
         ],
+        // Parcel Snap at the gate (B10, M15): a guard photo plus optional waybill
+        // PDF. Images at the image cap, PDF waybills at 10MB. Full-token only.
+        'delivery_parcel' => [
+            'max' => 10_485_760,
+            'mimes' => ['image/', 'application/pdf'],
+            'mime_caps' => ['image/' => 8_388_608, 'application/pdf' => 10_485_760],
+        ],
         // Shortlet identity capture and evidence (B5): image/* at the image cap.
         'stayer_id' => ['max' => 8_388_608, 'mimes' => ['image/']],
         'selfie' => ['max' => 8_388_608, 'mimes' => ['image/']],
