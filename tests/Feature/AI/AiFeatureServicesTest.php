@@ -27,6 +27,31 @@ it('triage, broadcast, collections and meter-snap all degrade when AI is off', f
     expect(app(MeterSnap::class)->read($estate->id, 'not-an-image')['status'])->toBe('disabled');
 });
 
+it('has all seven vision automations degrade to a disabled state with no key', function () {
+    config()->set('ai.key', null);
+    $estate = makeEstate();
+    bindTenant($estate);
+
+    expect(app(MeterSnap::class)->read($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(PlateGlance::class)->read($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(IdIntake::class)->extract($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(ExpenseSnap::class)->extract($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(DocumentIntake::class)->extract($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(IncidentSnap::class)->classify($estate->id, 'x')['status'])->toBe('disabled');
+    expect(app(\App\Modules\AI\Vision\InspectionComparator::class)->compareRoom($estate->id, 'a', 'b', 'Kitchen')['status'])->toBe('disabled');
+});
+
+it('dispatches the batch/digest jobs without error when AI is off', function () {
+    config()->set('ai.key', null);
+    $estate = makeEstate();
+    bindTenant($estate);
+
+    app(\App\Modules\AI\Jobs\GenerateDunningDrafts::class, ['estateId' => $estate->id])->handle(app(CollectionsAgent::class));
+    app(\App\Modules\AI\Jobs\RunAnomalySentinel::class, ['estateId' => $estate->id])->handle(app(\App\Modules\AI\Features\AnomalySentinel::class));
+
+    expect(true)->toBeTrue();
+});
+
 it('classifies a ticket against the fake transport when enabled', function () {
     aiEnable();
     aiFakeTransport()->queueText(file_get_contents(base_path('tests/Fixtures/ai/triage_output.json')));

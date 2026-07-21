@@ -113,6 +113,7 @@ class DatabaseSeeder extends Seeder
             \App\Modules\Core\Database\Seeders\CoreSeeder::class,
             \App\Modules\Core\Database\Seeders\AutomationSeeder::class,
             \App\Modules\Identity\Database\Seeders\IdentitySeeder::class,
+            \App\Modules\AI\Database\Seeders\AiSeeder::class,
         ]);
     }
 
