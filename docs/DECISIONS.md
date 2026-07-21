@@ -34,6 +34,12 @@ Full rationale in docs/research/SYNTHESIS.md Section 1. The five arbitrated call
 4. Blur ceiling stays 24px; a console-density variant (no blur, reduced translucency) is added to the design-system scope for data-dense console surfaces.
 5. Quiet-by-default notification philosophy ratified as cross-cutting product policy (M7, M14, push); app-free web-first stayer check-in ratified as the canonical path.
 
+## 2026-07-21: Addendum C accepted (M15 Deliveries and Parcel Management)
+- docs/ADDENDUM_C.md is now part of the playbook. New module M15, new agents B10 (app/Modules/Deliveries/**, resources/js/Pages/Deliveries/**, delivery panel components inside the B3-owned Gate shell) and F6 (mobile/lib/features/resident/deliveries/**), D-Lead micro-order for DeliveryStatusTracker and GateDeliveryCard primitives.
+- Smart-locker hardware is DEFERRED behind a stubbed LockerDriver interface with scaffolded UI; estates plug hardware in later without a rebuild.
+- Phase-aware integration: arrived during Phase 4 (post contract freeze). docs/api/deliveries.md enters via CHANGELOG amendment; the security-architect runs a scoped C3 review BEFORE B10 builds; B10 runs now (M2 code engine and M3 badge checks are live); F6 runs after B10 endpoints are green AND after F5 merges (delivery push categories must resolve). Golden journey 17 and the Q4 delivery abuse pass extend Section 12.
+- Sequencing note: the D-Lead micro-order dispatches first so B10 consumes the two primitives.
+
 ## 2026-07-21: sos_alerts table arbitration (B3/B4 collision, reported by B8)
 Both Access (B3) and Ops (B4) created sos_alerts. Ruling per the PLAYBOOK Section 5 schema map: the table is canonical in app/Modules/Ops (B4) with the UNION schema (B4's acknowledge/resolve lifecycle plus B3's raise-time kind/lat/lng/note/raised_at; category made nullable). B3's duplicate migration is deleted; B3's raise flow writes raise-time fields through its model pointed at the shared table; B4 owns the lifecycle fields and console. Neither module migrates this table again; changes go through B4 with an orchestrator note.
 
