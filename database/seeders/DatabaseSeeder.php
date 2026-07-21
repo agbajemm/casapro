@@ -116,6 +116,12 @@ class DatabaseSeeder extends Seeder
             \App\Modules\Billing\Database\Seeders\BillingSeeder::class,
             \App\Modules\Utilities\Database\Seeders\UtilitiesSeeder::class,
             \App\Modules\AI\Database\Seeders\AiSeeder::class,
+            \App\Modules\Messaging\Database\Seeders\MessagingSeeder::class,
+            \App\Modules\Shortlet\Database\Seeders\ShortletSeeder::class,
+            \App\Modules\Deposits\Database\Seeders\DepositsSeeder::class,
+            \App\Modules\Diaspora\Database\Seeders\DiasporaSeeder::class,
+            \App\Modules\Tours\Database\Seeders\ToursSeeder::class,
+            \App\Modules\Push\Database\Seeders\PushSeeder::class,
         ]);
     }
 

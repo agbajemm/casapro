@@ -29,6 +29,7 @@ class DriverServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(PushDriver::class, fn () => match (config('casapro.features.push.driver')) {
+            'fcm' => $this->app->make(\App\Modules\Push\Drivers\FcmPushDriver::class),
             default => new FakePushDriver,
         });
 

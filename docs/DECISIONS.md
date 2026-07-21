@@ -34,6 +34,9 @@ Full rationale in docs/research/SYNTHESIS.md Section 1. The five arbitrated call
 4. Blur ceiling stays 24px; a console-density variant (no blur, reduced translucency) is added to the design-system scope for data-dense console surfaces.
 5. Quiet-by-default notification philosophy ratified as cross-cutting product policy (M7, M14, push); app-free web-first stayer check-in ratified as the canonical path.
 
+## 2026-07-21: sos_alerts table arbitration (B3/B4 collision, reported by B8)
+Both Access (B3) and Ops (B4) created sos_alerts. Ruling per the PLAYBOOK Section 5 schema map: the table is canonical in app/Modules/Ops (B4) with the UNION schema (B4's acknowledge/resolve lifecycle plus B3's raise-time kind/lat/lng/note/raised_at; category made nullable). B3's duplicate migration is deleted; B3's raise flow writes raise-time fields through its model pointed at the shared table; B4 owns the lifecycle fields and console. Neither module migrates this table again; changes go through B4 with an orchestrator note.
+
 ## 2026-07-20: Phase 2 security review arbitrations
 - The 1 S1 + 7 S2 findings in docs/qa/SECURITY_REVIEW_P2.md are all resolved by PRE-FREEZE contract amendment (the freeze had not yet occurred, so the frozen-contract tension the architect flagged does not arise; the amendments are logged in docs/api/CHANGELOG.md and the review file carries RESOLVED-BY-CONTRACT stamps).
 - SEC-P2-05 ratified: stayer OTP tokens are Sanctum ability-scoped (stay:{booking}, me:badge, me:wifi) with a server-side EnsureTokenAbilities reject layer. A shortlet guest never reaches host-unit resident data.

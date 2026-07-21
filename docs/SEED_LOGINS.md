@@ -25,3 +25,14 @@ Module seeders (CoreSeeder, AutomationSeeder, IdentitySeeder) are additive and i
 - A valid `audit_logs` hash chain (verify with `php artisan audit:verify` once the command is wired).
 - Stock `automation_rules` toggled ON: booking.confirmed provisioning, occupancy.closing clearance, occupancy.closed revocation sweep, invoice.overdue dunning.
 - Identity history data: a closed occupancy on Tower A 12A (`prior-tenant@harborpoint.test`, non-login), invitations in mixed states (`pending-invite@harborpoint.test` pending, `revoked-invite@harborpoint.test` revoked; no accounts), and one open move-in flow on 7B.
+
+## B5 additions (Phase 3)
+
+Module seeders (ShortletSeeder, DepositsSeeder, DiasporaSeeder, ToursSeeder) are additive and idempotent; the orchestrator wires them into DatabaseSeeder (see docs/qa/REQUESTS.md). On the harbor-point estate they add:
+
+- Shortlet: an approved listing on Tower A 7B with a 14-night rate calendar. The seeded Lola Shittu booking (`stayer@harborpoint.test`) is upgraded to a real booking over the Phase 0 `shortlet_guest` occupancy shell and checked in (provisioned gate code, STAYER badge, WiFi card via the B3 fakes). A second stayer (`prior-stayer@harborpoint.test`, non-login) is checked in then checked out to demo the revocation sweep + turnover ticket. A host-unit shortlet levy is recorded per booking.
+- Deposits: a held deposit (NGN 150,000) on Lola's booking with one itemized deduction (NGN 45,000, two evidence photos), a paired completed move-in/move-out inspection set with room photos, and a positive refundable balance awaiting a step-up-gated refund.
+- Diaspora: a monthly Owner Report for resident1's unit (Tower A 12A, `resident1@harborpoint.test` as the owner) with the FX rate stamped (NGN/USD 1620.50) and a lobby snapshot slot.
+- Tours: a published public tour page (gallery, amenities, matterport embed, concierge enabled), three bookable slots, 12A marked available, and one scheduled request (`tunde@example.com`, ref TR-####) with a minted gate pre-clearance code.
+
+Stayer web sessions authenticate through the OTP flow (`POST /auth/otp/request` + `/verify`) against the booking's stayer email; the returned token is scoped `stay:{occupancy_id}`, `me:badge`, `me:wifi` and dies at checkout.

@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Modules\Core\Console\AuditVerifyCommand::class,
         \App\Modules\Core\Console\AuditAnchorCommand::class,
         \App\Modules\Core\Console\ApprovalsNudgeCommand::class,
+        \App\Modules\Messaging\Console\PurgeAgedMessagesCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
