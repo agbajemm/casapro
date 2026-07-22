@@ -1,3 +1,52 @@
 # QA Issues
 
 Format per issue: ID, severity (S1 blocker, S2 major, S3 minor, S4 polish), module owner, exact reproduction steps or failing test path, expected vs actual, evidence. Status: OPEN, FIXED, VERIFIED, WAIVED (waiver reference in DECISIONS.md).
+
+---
+
+## Q4 penetration wave, pass 1 (security-qa)
+
+### Q4-SEC-001 (S1 re-rating; same root cause as QA-002) Stayer OTP token reads the host unit's billing history
+- Relationship: CONFIRMS and cross-references QA-002 (Q1 filed the broad `EnsureTokenAbilities:full` gap across Billing/AI/Deposits/Shortlet/Tours/Utilities/Payments/Owner). This entry adds the Q4 penetration analysis for the money surface and argues the severity is S1, not S2, for `/me/invoices`.
+- Module owner: B2 (Billing) primarily; B6 (AI) for the `/ai/*` half.
+- Independent failing tests (Q4 suite, separate from Q1's RbacMatrixTest):
+  - `tests/Feature/Security/StepUpBypassTest.php` > "stayer token 403s on GET /me/invoices (SEC-P2-05)".
+  - `tests/Feature/Security/StepUpBypassTest.php` > "stayer token 403s on POST /ai/conversations (SEC-P2-05)".
+- Severity argument (S1 for the money surface): `InvoiceController@own` (app/Modules/Billing/Http/Controllers/InvoiceController.php:63) returns invoices for EVERY unit the caller occupies (`callerUnitIds` -> `whereIn('unit_id', ...)`). A shortlet stayer holds an active `shortlet_guest` occupancy on the host unit, so the transient guest reads the host/owner's full billing history (rent, levies, arrears) for the unit they are staying in. That is cross-principal financial-PII exposure to an untrusted transient principal, which is the exact S1 scenario SEC-P2-05 described ("GET /me/invoices and unit wallet ... cross-principal exposure of the owner's and prior residents' data to a transient guest"). SEC-P2-05 was itself rated S1. The `/ai/*` half (get_my_balance reading the unit balance, create_access_code minting for the unit) is S2 in isolation because tools stay object-scoped to the occupied unit.
+- Expected vs actual: `403` at the ability layer on both; actual `200` on both (measured).
+- Fix direction: as QA-002 (add `EnsureTokenAbilities::class.':full'` to the Billing and AI authed route groups). Priority raised: the Billing surface is the release-blocking one.
+- Status: OPEN.
+
+### Q4-SEC-003 (S3) Larastan supply-chain gate is not wired (no phpstan config)
+- Module owner: Orchestrator (owns composer.json, config gates).
+- Repro: `vendor/bin/phpstan analyse` -> "At least one path must be specified to analyse." No `phpstan.neon`/`phpstan.neon.dist` exists (`larastan/larastan ^3.10` IS installed) and no `composer analyse`/`stan` script is defined.
+- Expected: SECURITY.md 16 mandates "Larastan at max level" wired as a runnable gate; the deny-by-default CI rule in SECURITY.md 1.1 ("a route with no Policy binding fails CI (Larastan rule plus a Pest guard)") depends on it.
+- Actual: Larastan cannot run; the static-analysis gate is absent. `composer audit` and `npm audit` are both clean (0 advisories); secret-scan over the repo is clean; `.env` is gitignored.
+- Fix direction: add a `phpstan.neon` (include larastan, level max, paths app/) and a `composer analyse` script.
+- Status: OPEN.
+
+---
+
+## QA-001 — NDPR deletion-requests / anonymize have NO function-level authorization
+
+- Severity: S2 (major). Broken function-level access control (OWASP A01) on a privileged NDPR admin flow, contract-specified as estate_admin-only.
+- Module owner: Core / Identity (B1-core-identity).
+- Status: OPEN.
+- Failing test: `tests/Feature/RbacMatrixTest.php` -> `it DEFECT QA-001: GET /deletion-requests and anonymize must be estate_admin-only`.
+- Exact repro: seed any estate; create a `resident` member; `GET /api/v1/deletion-requests` with that resident's bearer token + `X-Estate-Id`.
+- Expected: `403` (contract docs/api/core.md 2.7 names `DataSubjectPolicy@viewAny` = estate_admin; policy exists at `app/Modules/Core/Policies/DataSubjectPolicy.php` and returns `$user->hasRole('estate_admin')`).
+- Actual: `200`. Every estate role (estate_manager, accountant, facility, security, resident, diaspora_owner, stayer) receives 200 (verified across all 8 roles).
+- Root cause / evidence: `app/Modules/Core/Http/Controllers/DataSubjectController.php` `index()` runs `DeletionRequest::where('status','pending')->get()` and never calls `$this->authorize('viewAny', ...)`; `anonymize()` is guarded only by `RequireStepUp` middleware and never calls `authorize('anonymize', ...)`. The written `DataSubjectPolicy` is dead code (never invoked). Consequences: (a) any member can enumerate pending deletion requests (exposes `user_id` + status of data-subject requests); (b) any member holding a fresh step-up window can POST `/deletion-requests/{id}/anonymize` to irreversibly anonymize a user that has a pending request. Additionally `index()` applies no `estate_id` filter (model is `[G]`), so results are not even estate-scoped.
+- Fix owner action (not performed by QA): call `$this->authorize('viewAny', DeletionRequest::class)` in `index` and `$this->authorize('anonymize', $request_row)` in `anonymize`.
+
+## QA-002 — `EnsureTokenAbilities:full` boundary missing on Billing / AI / Deposits / Shortlet / Tours / Utilities / Payments / Owner route groups (stayer-OTP token escapes scope)
+
+- Severity: S2 (major). Violates a normative "hard middleware boundary" (CONVENTIONS.md) and lets a low-trust shortlet stayer-OTP token reach billing and AI surfaces; AI conversation endpoints are `Bearer`-gated so a stayer can create AI conversations and send messages (token-budget abuse + expanded prompt-injection surface). Borderline S1 given the explicit normative language and breadth; rated S2 because per-endpoint Policies still curtail most sensitive-data reads.
+- Module owner: Money (B2-money: `/me/invoices`, billing, payments, utilities), Stay Suite (B5-stay-suite: deposits, shortlet, tours, owner), AI (B6-ai-module: `/ai/*`).
+- Status: OPEN.
+- Failing test: `tests/Feature/RbacMatrixTest.php` -> `it DEFECT QA-002: a restricted stayer-OTP token must 403 on /me/invoices and /ai/*`.
+- Exact repro: mint a restricted stayer-OTP token with abilities `['stay:{occupancy_id}','me:badge','me:wifi']` (per `tests/Feature/b5_helpers.php` `b5_stayer_token`); `GET /api/v1/me/invoices` and `GET /api/v1/ai/conversations` with it + `X-Estate-Id`.
+- Expected: `403` on both. CONVENTIONS.md "Stayer OTP token abilities (normative)": "A stayer token therefore 403s on `/documents`, `/access-codes`, `/me/invoices`, WiFi reveal, and `/ai/*`. This is a hard middleware boundary that does not depend on per-endpoint Policy detail."
+- Actual: `200` on both.
+- Root cause / evidence: `EnsureTokenAbilities:full` is applied to the Core/Identity/Access/Community/Ops/Amenities/WiFi/Messaging route groups but is ABSENT from the Billing, Payments, Utilities/Meters, Deposits, Shortlet, Tours, Owner/Diaspora, and AI module `api.php` route groups. Full authed-route inventory lacking the guard is broad (Billing `/invoices`, `/billing/*`, `/levies`, `/dunning/*`, `/checkout`, `/payments/*`; Utilities `/meters/*`, `/me/vends`, `/me/consumption`; Deposits `/deposits/*`, `/inspections/*`; Shortlet `/shortlet/*`; Tours `/tours/*`; Owner `/owner/*`; AI `/ai/*`). The pre-existing `tests/Feature/Core/StayerTokenTest.php` only probed `/me/notifications` and `/units` (both guarded), so the gap escaped. Contract-named failing endpoints confirmed: `/me/invoices` (200), `/ai/conversations` (200); `/documents`, `/access-codes`, `/units` correctly 403.
+- Fix owner action (not performed by QA): add `EnsureTokenAbilities:full` (or the appropriate scoped ability) to the affected module route groups so restricted stayer-OTP tokens are rejected at the ability layer.

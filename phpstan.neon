@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    excludePaths:
+        - app/Modules/*/Database/Migrations/*
+    ignoreErrors:
+        # Module api.php files are route/binding scripts loaded by the module
+        # loader, not classes; PHPStan analyzes them as loose statements.
+        - '#Anonymous class#'
+    checkMissingIterableValueType: false
