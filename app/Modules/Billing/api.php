@@ -10,6 +10,7 @@ use App\Modules\Billing\Http\Controllers\PayoutAccountController;
 use App\Modules\Billing\Http\Controllers\PenaltyRuleController;
 use App\Modules\Billing\Http\Controllers\RentReminderController;
 use App\Modules\Billing\Http\Controllers\WalletController;
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Core\Http\Middleware\RequireStepUp;
 use App\Modules\Payments\Http\Middleware\EnsureIdempotency;
 use App\Modules\Payments\Support\ModuleBootstrap;
@@ -22,7 +23,10 @@ use Illuminate\Support\Facades\Route;
  */
 ModuleBootstrap::boot();
 
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): a restricted stayer-OTP
+// token is rejected at the ability layer before any Policy runs. This is the S1
+// money surface (InvoiceController@own /me/invoices), so a stayer token 403s here.
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full'])->group(function () {
 
     // --- Plans and cycles (management) ---
     Route::middleware('throttle:default')->group(function () {

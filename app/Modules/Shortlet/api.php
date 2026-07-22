@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Payments\Http\Middleware\EnsureIdempotency;
 use App\Modules\Shortlet\Http\Controllers\BookingController;
 use App\Modules\Shortlet\Http\Controllers\ShortletListingController;
@@ -17,7 +18,10 @@ B5Bootstrap::boot();
 
 Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
 
-    Route::middleware('throttle:default')->group(function () {
+    // Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): management/booking
+    // surfaces reject a restricted stayer-OTP token. The /stay/* group below is
+    // the stayer surface and is intentionally NOT guarded here.
+    Route::middleware([EnsureTokenAbilities::class.':full', 'throttle:default'])->group(function () {
         // Listings.
         Route::get('/shortlet/listings', [ShortletListingController::class, 'index']);
         Route::post('/shortlet/listings', [ShortletListingController::class, 'store']);
@@ -40,7 +44,8 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function 
     });
 
     // Check-in provisions credentials: credential-reveal throttle + idempotent.
-    Route::middleware('throttle:credential-reveal')->group(function () {
+    // Full-token only (host/manager action, not a stayer surface).
+    Route::middleware([EnsureTokenAbilities::class.':full', 'throttle:credential-reveal'])->group(function () {
         Route::post('/shortlet/bookings/{id}/check-in', [BookingController::class, 'checkIn'])->middleware(EnsureIdempotency::class);
     });
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Shortlet\Support\B5Bootstrap;
 use App\Modules\Tours\Http\Controllers\PublicTourController;
 use App\Modules\Tours\Http\Controllers\TourManagerController;
@@ -21,8 +22,9 @@ Route::prefix('api/v1')->middleware('throttle:public-tour')->group(function () {
     Route::post('/tour/{estateSlug}/requests', [PublicTourController::class, 'storeRequest']);
 });
 
-// Manager scope (tenant, Bearer).
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', 'throttle:default'])->group(function () {
+// Manager scope (tenant, Bearer). The public tour surface above stays open;
+// this manager group rejects a restricted stayer-OTP token (CONVENTIONS.md 6.4).
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full', 'throttle:default'])->group(function () {
     Route::get('/tours/page', [TourManagerController::class, 'page']);
     Route::put('/tours/page', [TourManagerController::class, 'updatePage']);
     Route::post('/tours/units/{unit}/availability', [TourManagerController::class, 'setAvailability']);

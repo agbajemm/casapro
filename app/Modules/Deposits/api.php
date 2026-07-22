@@ -4,6 +4,7 @@ use App\Modules\Deposits\Http\Controllers\DeductionController;
 use App\Modules\Deposits\Http\Controllers\DepositController;
 use App\Modules\Deposits\Http\Controllers\InspectionController;
 use App\Modules\Deposits\Http\Controllers\RefundController;
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Payments\Http\Middleware\EnsureIdempotency;
 use App\Modules\Shortlet\Support\B5Bootstrap;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\Route;
  */
 B5Bootstrap::boot();
 
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): a restricted stayer-OTP
+// token is rejected at the ability layer on the deposits and inspections surfaces.
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full'])->group(function () {
 
     Route::middleware('throttle:default')->group(function () {
         Route::get('/deposits', [DepositController::class, 'index']);

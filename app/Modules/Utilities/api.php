@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Payments\Http\Middleware\EnsureIdempotency;
 use App\Modules\Payments\Support\ModuleBootstrap;
 use App\Modules\Utilities\Http\Controllers\ConsumptionController;
@@ -16,7 +17,9 @@ use Illuminate\Support\Facades\Route;
  */
 ModuleBootstrap::boot();
 
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): a restricted stayer-OTP
+// token is rejected before Policy on every metering surface (/me/vends, etc).
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full'])->group(function () {
 
     Route::middleware('throttle:default')->group(function () {
         // --- Meter registry ---

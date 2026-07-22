@@ -5,6 +5,7 @@ use App\Modules\AI\Http\Controllers\AiMessageController;
 use App\Modules\AI\Http\Controllers\AiStatusController;
 use App\Modules\AI\Http\Controllers\TourConciergeController;
 use App\Modules\AI\Providers\AiServiceProvider;
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,7 +16,10 @@ use Illuminate\Support\Facades\Route;
 app()->register(AiServiceProvider::class);
 
 // Authenticated concierge and manager_copilot surfaces (Bearer + X-Estate-Id).
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): a restricted stayer-OTP
+// token 403s on /ai/* (token-budget + prompt-injection surface). The public tour
+// concierge below is session-tokened and stays open.
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full'])->group(function () {
     Route::get('/ai/status', [AiStatusController::class, 'show'])->middleware('throttle:default');
 
     Route::get('/ai/conversations', [AiConversationController::class, 'index'])->middleware('throttle:default');

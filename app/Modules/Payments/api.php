@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Core\Http\Middleware\RequireStepUp;
 use App\Modules\Payments\Http\Controllers\CheckoutController;
 use App\Modules\Payments\Http\Controllers\PaymentController;
@@ -22,7 +23,9 @@ Route::prefix('api/v1')->middleware('throttle:payments')->group(function () {
     Route::post('/webhooks/paystack', WebhookController::class);
 });
 
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): the webhook above stays
+// PUBLIC; every authed payment surface rejects a restricted stayer-OTP token.
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full'])->group(function () {
 
     // --- Virtual account (DVA) ---
     Route::post('/units/{unit}/virtual-account', [VirtualAccountController::class, 'provision'])

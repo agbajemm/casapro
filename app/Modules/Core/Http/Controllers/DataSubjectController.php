@@ -17,6 +17,10 @@ class DataSubjectController extends ApiController
 
     public function index(Request $request): JsonResponse
     {
+        // Function-level authorization (QA-001): NDPR deletion-request review is
+        // estate_admin-only per DataSubjectPolicy@viewAny (core.md 2.7).
+        $this->authorize('viewAny', DeletionRequest::class);
+
         $rows = DeletionRequest::where('status', 'pending')->orderBy('id')->get()
             ->map(fn ($r) => [
                 'request_id' => $r->id,
@@ -31,6 +35,10 @@ class DataSubjectController extends ApiController
 
     public function anonymize(Request $request, DeletionRequest $request_row): JsonResponse
     {
+        // Function-level authorization (QA-001): estate_admin-only per
+        // DataSubjectPolicy@anonymize (core.md 2.7), independent of the step-up gate.
+        $this->authorize('anonymize', $request_row);
+
         abort_unless($request_row->status === 'pending', 409, 'Already handled.');
 
         $result = $this->anonymizer->anonymize($request_row, $request->user());

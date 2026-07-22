@@ -2,6 +2,7 @@
 
 use App\Modules\Diaspora\Http\Controllers\OwnerDashboardController;
 use App\Modules\Diaspora\Http\Controllers\OwnerReportController;
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Shortlet\Support\B5Bootstrap;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +13,9 @@ use Illuminate\Support\Facades\Route;
  */
 B5Bootstrap::boot();
 
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', 'throttle:default'])->group(function () {
+// Full-token boundary (CONVENTIONS.md, SECURITY.md 6.4): the owner suite rejects
+// a restricted stayer-OTP token at the ability layer.
+Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full', 'throttle:default'])->group(function () {
     Route::get('/owner/units', [OwnerDashboardController::class, 'units']);
     Route::get('/owner/units/{unit}/dashboard', [OwnerDashboardController::class, 'dashboard']);
     Route::get('/owner/units/{unit}/tickets', [OwnerDashboardController::class, 'tickets']);
