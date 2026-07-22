@@ -9,6 +9,7 @@ import '../api/api_error.dart';
 import '../api/models/estate.dart';
 import '../api/models/user.dart';
 import '../core/config/providers.dart';
+import '../core/push/push_providers.dart';
 import '../core/storage/secure_token_store.dart';
 import 'auth_repository.dart';
 import 'auth_state.dart';
@@ -99,6 +100,15 @@ class AuthController extends Notifier<AuthState> {
       await _repo.logout();
     } on ApiException {
       // Even if the server call fails, we still wipe locally below.
+    }
+    // Deregister the F5 push device while the bearer token is still live (a
+    // phase listener cannot reach it after the wipe). Self-guards to a no-op when
+    // push is inactive (FakePushProvider / no Firebase config); wrapped so a push
+    // failure never breaks logout idempotency.
+    try {
+      await ref.read(pushControllerProvider.notifier).deregisterDevice();
+    } catch (_) {
+      // Push rail may be unavailable (tests / no config); logout still proceeds.
     }
     await forceLogout();
   }
