@@ -2,7 +2,12 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
     testDir: './tests',
-    fullyParallel: true,
+    // The app under test is served by a single-threaded `php artisan serve`
+    // (see docs/qa/REQUESTS.md): parallel workers hammer it into request-context
+    // timeouts. One worker keeps the deterministic web lane green. Raise this
+    // only against a concurrent server (php-fpm / octane).
+    fullyParallel: false,
+    workers: 1,
     retries: 0,
     reporter: [['list']],
     use: {

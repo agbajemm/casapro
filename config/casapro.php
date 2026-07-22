@@ -9,6 +9,10 @@ return [
     // Subdomain tenancy base domain (production). In dev, /e/{slug} paths are used.
     'tenant_base_domain' => env('TENANT_BASE_DOMAIN'),
 
+    // CSP allowlist hosts (SecurityHeaders middleware).
+    'media_cdn_host' => env('MEDIA_CDN_HOST'),
+    'reverb_host' => env('REVERB_HOST'),
+
     'features' => [
         'realtime' => [
             'enabled' => env('REALTIME_ENABLED', false),
