@@ -15,4 +15,14 @@ abstract final class AppRoutes {
   static const String more = '/more';
 
   static const String notifications = '/notifications';
+
+  // Deep-link and feature destinations merged into the router by F5. Messaging
+  // (`/messaging/...`) is defined by F4's messagingRoutes(); these constants name
+  // the standalone screens the deep-link table resolves to.
+  static const String concierge = '/concierge';
+
+  /// Stayer welcome pack. The booking id rides the path (stay.welcome deep link).
+  static const String stayBase = '/stay';
+
+  static String stay(Object bookingId) => '$stayBase/$bookingId';
 }

@@ -9,6 +9,7 @@ library;
 enum RouteKey {
   accessCode('access.code'),
   accessGateArrival('access.gate_arrival'),
+  accessDelivery('access.delivery'),
   moneyInvoice('money.invoice'),
   moneyReceipt('money.receipt'),
   moneyCheckout('money.checkout'),

@@ -36,9 +36,14 @@ class DeepLinkResolver {
     return null;
   }
 
-  /// Maps a resolved deep link to a location. F1 routes the keys it owns
-  /// (badge, wifi, notifications); everything else defers to the notification
-  /// center until F5 wires the destination.
+  /// Maps a resolved deep link to a go_router location (routes-registry.md).
+  ///
+  /// Keys with a dedicated screen resolve to it; keys whose resident detail
+  /// screen is reached only via in-app navigation (not a go_router route) resolve
+  /// to their nearest routed surface (the owning tab), and truly unrouted keys
+  /// fall back to the notification center (the registry's unknown-key rule), so a
+  /// deep link never dead-ends or leaks. See docs/qa/REQUESTS.md for the deferred
+  /// per-entity resident routes (invoice / code / ticket detail).
   String toLocation(DeepLink link) {
     switch (link.key) {
       case RouteKey.badgeMine:
@@ -46,11 +51,44 @@ class DeepLinkResolver {
       case RouteKey.wifiCard:
         // WiFi lives under the More frame in the F1 shell scaffold.
         return AppRoutes.more;
-      default:
-        // Unknown-to-F1 destinations fall back to the notification center
-        // (registry rule; F5 replaces these with real screens).
+      case RouteKey.moneyInvoice:
+      case RouteKey.moneyReceipt:
+      case RouteKey.moneyCheckout:
+        // The Pay tab is the resident billing surface (AI money intents land
+        // here per the registry's money.checkout row).
+        return AppRoutes.pay;
+      case RouteKey.communityChannel:
+        return _channelLocation(link.params);
+      case RouteKey.stayWelcome:
+      case RouteKey.stayDeposit:
+        final String? bookingId = link.params['booking_id'] ??
+            link.params['deposit_id'] ??
+            link.params['id'];
+        return bookingId == null ? AppRoutes.notifications : AppRoutes.stay(bookingId);
+      case RouteKey.accessCode:
+      case RouteKey.accessGateArrival:
+      case RouteKey.accessDelivery:
+      case RouteKey.operationsTicket:
+      case RouteKey.amenityReservation:
+      case RouteKey.communityAnnouncement:
+      case RouteKey.communityPoll:
+      case RouteKey.ownerReport:
+      case RouteKey.sosAlert:
+        // Detail screen is Navigator-pushed, not a go_router route yet; land on
+        // the notification center (registry fallback) rather than misroute.
         return AppRoutes.notifications;
     }
+  }
+
+  /// Builds the messaging channel location from the payload params. Mirrors
+  /// MessagingRoutes.channel so web and Flutter resolve `community.channel`
+  /// identically, without a core -> feature import.
+  String _channelLocation(Map<String, String> params) {
+    final String? channelId = params['id'] ?? params['channel_id'];
+    if (channelId == null) return AppRoutes.notifications;
+    final String? message = params['message'] ?? params['message_id'];
+    final String base = '/messaging/channels/$channelId';
+    return message == null ? base : '$base?message=$message';
   }
 
   Map<String, String> _tailParams(List<String> tail) {

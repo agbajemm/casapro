@@ -9,8 +9,12 @@ import '../../auth/auth_state.dart';
 import '../../auth/ui/login_screen.dart';
 import '../../auth/ui/otp_screen.dart';
 import '../../auth/ui/step_up_screen.dart';
+import '../../features/concierge/ui/concierge_screen.dart';
+import '../../features/messaging/messaging_routes.dart';
+import '../../features/stayer/ui/stayer_welcome_screen.dart';
 import '../config/providers.dart';
 import '../notifications/notifications_screen.dart';
+import '../push/pre_permission_card.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 import 'splash_screen.dart';
@@ -79,9 +83,26 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const NotificationsScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.concierge,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const ConciergeScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.stayBase}/:bookingId',
+        parentNavigatorKey: _rootKey,
+        builder: (BuildContext context, GoRouterState state) {
+          final int bookingId = int.tryParse(state.pathParameters['bookingId'] ?? '') ?? 0;
+          return StayerWelcomeScreen(bookingId: bookingId);
+        },
+      ),
+      // F4 messaging route table, merged by F5 (docs/qa/REQUESTS.md F4 entry).
+      ...messagingRoutes(),
       StatefulShellRoute.indexedStack(
+        // PushScope initializes the push rail and hosts the pre-permission card
+        // over the resident surface (F5).
         builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) =>
-            ResidentShell(navigationShell: shell),
+            PushScope(child: ResidentShell(navigationShell: shell)),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
             navigatorKey: _homeKey,
