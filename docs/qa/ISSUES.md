@@ -4,6 +4,47 @@ Format per issue: ID, severity (S1 blocker, S2 major, S3 minor, S4 polish), modu
 
 ---
 
+## ORCH-001 (S2, B1/Core) No web session login: the Inertia consoles are unreachable in a browser
+- Severity: S2 (major). The playbook (2.3, 2.5) defines HQ Console, Estate Console, and Resident Web as browser surfaces authenticated by Sanctum SPA/session. route:list shows only POST /api/v1/auth/login (returns a bearer token, no web session) and no GET /login rendering Auth/Login.tsx. So every Inertia console/HQ/resident page exists as a component but no human can authenticate into it via a browser; only public surfaces (landing, styleguide, /v, /tour) are reachable. Surfaced by Q2's scope note.
+- Expected: a browser can log in and reach the authenticated Inertia consoles.
+- Fix owner: B1 (Core auth). Wire Sanctum SPA/session web auth.
+- Status: OPEN (fix dispatched)
+
+## Q2 web E2E (Playwright, e2e/tests). Suite runs `npm run e2e` from e2e/ (workers pinned to 1: single-threaded `php artisan serve` collapses under parallel workers).
+
+### WEB-Q2-001 (S2) Landing waitlist form gives no confirmation and resets after a successful submit
+- Module owner: B7-design-lead (resources/js/Pages/Marketing/Landing.tsx, WaitlistForm component).
+- Failing test: `e2e/tests/journeys.spec.ts` -> "waitlist submit reaches the leads endpoint and shows the success state".
+- Exact repro: open `/`, click "Request early access", fill name/company/email, submit.
+- Expected: the form swaps to the "You are on the list." success panel (WaitlistForm sets status 'done' when `res.ok`).
+- Actual: no success panel and no error panel ever render; the form stays and the submit button returns to its idle (non-loading) state, inviting a confusing re-submit on the flagship B2B conversion CTA.
+- Evidence (measured, not inferred): the browser `fetch('/api/v1/leads')` resolves `status=201 ok=true` (instrumented in-page), the `leads` row IS created server-side (the direct-API test "leads endpoint accepts a valid payload ..." passes 201), there is NO window.error and NO unhandledrejection, yet no success node is ever attached to the DOM (`hasSuccessNode=false`) and `button[type=submit]` reads `disabled=false, text="Request early access"`. Reproduces identically with the CSP response header stripped, so it is not a CSP side effect: it is a state/render bug in WaitlistForm (the `res.ok ? 'done' : 'error'` state transition does not reach a rendered success state). Data is not lost; the defect is the missing user confirmation on the primary CTA.
+- Status: OPEN.
+
+### WEB-Q2-002 (S2) Design-system primitives fail WCAG AA colour contrast over the real gradient (axe: color-contrast, 21 serious nodes)
+- Module owner: B7-design-lead (resources/js/design primitives + tokens).
+- Failing test: `e2e/tests/a11y.spec.ts` -> "styleguide (/styleguide) has no serious or critical a11y violations over the gradient" (@axe-core/playwright, wcag2aa).
+- Expected: zero axe violations at impact serious/critical (PLAYBOOK Section 8 accessibility floor: AA on glass over the real gradient; release bar gates on "a11y checks passing").
+- Actual: axe rule `color-contrast` (impact serious) fails on 21 nodes. Two distinct classes: (a) coral action controls with insufficient text contrast, e.g. `<span>Refund</span>` on `.bg-cp-coral` (CasaButton destructive) and StatusChip solids `<span>Denied</span>` / `<span>Expired</span>` on `.bg-cp-coral`; (b) low-opacity porcelain text below AA, e.g. `text-cp-porcelain/50` and `/45` Timeline timestamps/labels ("08:10", "Collected", "In custody") and `text-cp-porcelain/40` MessageBubble timestamps. These are shared primitives, so the failure is systemic across every screen that uses them, not cosmetic to the oracle page.
+- Evidence: axe node dump captured on `/styleguide` (dark/gate theme, real ambient gradient); landing `/` has zero serious/critical (a11y.spec landing test passes), isolating the defect to the primitives shown on the styleguide.
+- Status: OPEN.
+
+### WEB-Q2-003 (S3) QR code SVGs expose role="img" with no accessible name (axe: svg-img-alt, 2 nodes)
+- Module owner: B7-design-lead (QrCard primitive, resources/js/design).
+- Failing test: folded into `e2e/tests/a11y.spec.ts` styleguide audit (same run as WEB-Q2-002).
+- Expected: an SVG with `role="img"` carries an accessible name (`aria-label`/`<title>`), or is marked decorative if a text alternative exists nearby.
+- Actual: axe rule `svg-img-alt` (serious) on 2 nodes: `<svg role="img">` QR renders (176px and 116px) with no name. QrCard already has a visible `label`/`caption`, so the fix is to label or `aria-hidden` the SVG.
+- Status: OPEN.
+
+### WEB-Q2-004 (S3) Strict CSP blocks a non-nonced `<style>` element injected by the JS bundle (framer-motion)
+- Module owner: B7-design-lead / Orchestrator (CSP nonce plumbing to framer-motion). Cross-ref Q4-pentest (owns CSP depth verification).
+- Repro: load `/styleguide` (or `/`); a `securitypolicyviolation` fires: `violatedDirective=style-src-elem`, sourceFile `/build/assets/app-*.js`. The bundle inserts a `<style>` element that does not carry the per-request nonce, so the strict `style-src 'self' 'nonce-...'` (correctly no `unsafe-inline`) blocks it.
+- Expected (b7 checklist 5/6/19, SECURITY.md 1.3): every first-party style element carries the per-request nonce; no inline style is blocked. The b7 REQUESTS note claimed "framer-motion applies styles via CSSOM (CSP-exempt)"; this violation contradicts that claim for the injected `<style>` element specifically.
+- Actual: one style element is blocked on every page load. Functionally benign in the flows tested (waitlist success and WiFi SSID render identically with the CSP stripped), so no user-visible breakage was found, but it is a CSP-compliance defect and console-noise. Fix direction: pass the CSP nonce to framer-motion's `MotionConfig`/style injector (framer supports a `nonce`), or provide the nonce via the documented `StyleSheet` hook.
+- Status: OPEN.
+
+---
+
 ## Q4 penetration wave, pass 1 (security-qa)
 
 ### Q4-SEC-001 (S1 re-rating; same root cause as QA-002) Stayer OTP token reads the host unit's billing history

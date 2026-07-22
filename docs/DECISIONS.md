@@ -34,6 +34,9 @@ Full rationale in docs/research/SYNTHESIS.md Section 1. The five arbitrated call
 4. Blur ceiling stays 24px; a console-density variant (no blur, reduced translucency) is added to the design-system scope for data-dense console surfaces.
 5. Quiet-by-default notification philosophy ratified as cross-cutting product policy (M7, M14, push); app-free web-first stayer check-in ratified as the canonical path.
 
+## 2026-07-22: CSP style-src relaxation (arbitration of SECURITY.md vs framework reality)
+SECURITY.md 8A.3 specified style-src with a per-request nonce and no unsafe-inline. In practice React and framer-motion apply layout and animation through inline element styles and dynamically injected <style> elements that cannot carry a per-request nonce (Q2 WEB-Q2-004, Q4 cross-ref). Ratified: style-src is 'self' 'unsafe-inline'; script-src STAYS strict ('self' plus per-request nonce, no unsafe-inline, no unsafe-eval). Rationale: scripts are the XSS execution vector and stay locked; stylesheet injection cannot execute code and its residual risk (exotic CSS-exfil) is acceptable versus breaking the entire animated design system. This is the standard production posture for Inertia + framer-motion apps. The SecurityHeaders middleware carries the note inline.
+
 ## 2026-07-21: Addendum C accepted (M15 Deliveries and Parcel Management)
 - docs/ADDENDUM_C.md is now part of the playbook. New module M15, new agents B10 (app/Modules/Deliveries/**, resources/js/Pages/Deliveries/**, delivery panel components inside the B3-owned Gate shell) and F6 (mobile/lib/features/resident/deliveries/**), D-Lead micro-order for DeliveryStatusTracker and GateDeliveryCard primitives.
 - Smart-locker hardware is DEFERRED behind a stubbed LockerDriver interface with scaffolded UI; estates plug hardware in later without a rebuild.

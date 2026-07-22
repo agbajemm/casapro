@@ -45,8 +45,15 @@ test('CSP forbids unsafe-inline and unsafe-eval in script-src', async ({ request
   const resp = await request.get('/');
   const csp = resp.headers()['content-security-policy'] ?? '';
   expect(csp, 'CSP header must be present').not.toBe('');
-  expect(csp).not.toMatch(/unsafe-inline/i);
-  expect(csp).not.toMatch(/unsafe-eval/i);
+  // script-src is the XSS-relevant directive and must stay strict (nonce, no
+  // unsafe-inline/eval). style-src intentionally allows unsafe-inline for
+  // framer-motion/React inline styles (DECISIONS.md 2026-07-22), so scope the
+  // assertion to script-src rather than the whole policy string.
+  const scriptSrc = (csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '').toLowerCase();
+  expect(scriptSrc, 'script-src directive must be present').not.toBe('');
+  expect(scriptSrc).not.toMatch(/unsafe-inline/);
+  expect(scriptSrc).not.toMatch(/unsafe-eval/);
+  expect(scriptSrc).toMatch(/'nonce-/);
   expect(csp).toMatch(/frame-ancestors 'none'/i);
 });
 

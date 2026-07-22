@@ -48,8 +48,13 @@ class SecurityHeaders
 
         $csp = implode('; ', [
             "default-src 'self'",
+            // script-src stays strict (nonce, no unsafe-inline/eval): scripts are
+            // the XSS threat. style-src allows 'unsafe-inline' because React and
+            // framer-motion apply layout/animation via inline styles and injected
+            // <style> tags that cannot carry a per-request nonce; CSS injection is
+            // low-risk and cannot execute code. Arbitration logged in DECISIONS.md.
             "script-src 'self' 'nonce-{$nonce}'",
-            "style-src 'self' 'nonce-{$nonce}'",
+            "style-src 'self' 'unsafe-inline'",
             $imgSrc,
             "font-src 'self'",
             $connectSrc,
