@@ -7,6 +7,7 @@ import '../../../design/design.dart';
 import '../access/access_codes_screen.dart';
 import '../amenities/amenities_screen.dart';
 import '../community/community_screen.dart';
+import '../deliveries/ui/deliveries_screen.dart';
 import '../profile/profile_screen.dart';
 import '../sos/sos_screen.dart';
 import '../tickets/tickets_screen.dart';
@@ -19,6 +20,7 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<_Entry> entries = <_Entry>[
       _Entry(Icons.qr_code_2, 'Visitor codes', () => const AccessCodesScreen()),
+      _Entry(Icons.local_shipping_outlined, 'Deliveries', () => const DeliveriesScreen()),
       _Entry(Icons.build_circle_outlined, 'Maintenance', () => const TicketsScreen()),
       _Entry(Icons.pool, 'Amenities', () => const AmenitiesScreen()),
       _Entry(Icons.wifi, 'WiFi', () => const WifiScreen()),

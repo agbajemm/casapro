@@ -11,6 +11,7 @@ import '../../auth/ui/otp_screen.dart';
 import '../../auth/ui/step_up_screen.dart';
 import '../../features/concierge/ui/concierge_screen.dart';
 import '../../features/messaging/messaging_routes.dart';
+import '../../features/resident/deliveries/deliveries_routes.dart';
 import '../../features/stayer/ui/stayer_welcome_screen.dart';
 import '../config/providers.dart';
 import '../notifications/notifications_screen.dart';
@@ -98,6 +99,8 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       // F4 messaging route table, merged by F5 (docs/qa/REQUESTS.md F4 entry).
       ...messagingRoutes(),
+      // F6 resident deliveries: list + detail (access.delivery deep-link target).
+      ...deliveriesRoutes(),
       StatefulShellRoute.indexedStack(
         // PushScope initializes the push rail and hosts the pre-permission card
         // over the resident surface (F5).

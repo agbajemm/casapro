@@ -1,3 +1,12 @@
+@Tags(['live'])
+@Timeout(Duration(minutes: 5))
+library;
+
+// Tagged 'live': excluded from the default `flutter test` lane (single-threaded
+// dev server makes multi-round-trip checks exceed the 30s default) and run
+// deliberately in the Q3 lane with the server up:
+//   flutter test --tags=live test/features/messaging/live_api_test.dart
+//
 // Live-API coverage that runs HEADLESSLY under `flutter test`, giving the F4 DoD
 // integration checks an executable home while no emulator or desktop target is
 // scaffolded (the on-device integration_test/messaging/* suite is the same

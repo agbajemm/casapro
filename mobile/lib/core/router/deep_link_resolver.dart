@@ -65,9 +65,13 @@ class DeepLinkResolver {
             link.params['deposit_id'] ??
             link.params['id'];
         return bookingId == null ? AppRoutes.notifications : AppRoutes.stay(bookingId);
+      case RouteKey.accessDelivery:
+        // F6 delivery detail (`/deliveries/{id}`). Inlined to keep core decoupled
+        // from the deliveries feature, mirroring the community.channel handling.
+        final String? deliveryId = link.params['delivery_id'] ?? link.params['id'];
+        return deliveryId == null ? AppRoutes.notifications : '/deliveries/$deliveryId';
       case RouteKey.accessCode:
       case RouteKey.accessGateArrival:
-      case RouteKey.accessDelivery:
       case RouteKey.operationsTicket:
       case RouteKey.amenityReservation:
       case RouteKey.communityAnnouncement:
