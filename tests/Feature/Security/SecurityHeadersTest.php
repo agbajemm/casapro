@@ -71,6 +71,41 @@ it('web surfaces send a Content-Security-Policy with frame-ancestors none (scrip
         ->and($scriptSrc)->toContain("'nonce-");
 });
 
+it('allows the Vite dev-server origin in CSP only while the hot file exists (non-production)', function () {
+    // Regression: with `npm run dev` running, module scripts/styles/HMR load
+    // from the Vite origin; a CSP that only names 'self' renders the app blank
+    // in local dev. The allowance must key off the hot file and must never
+    // activate in production.
+    $hotFile = app(\Illuminate\Foundation\Vite::class)->hotFile();
+    file_put_contents($hotFile, 'http://[::1]:5173');
+
+    try {
+        $csp = (string) test()->get('/')->headers->get('Content-Security-Policy');
+
+        expect($csp)->toContain("script-src 'self' 'nonce-")
+            ->and($csp)->toContain('http://[::1]:5173')
+            ->and($csp)->toContain('ws://[::1]:5173');
+    } finally {
+        @unlink($hotFile);
+    }
+});
+
+it('never allows the Vite dev origin in production, even if a hot file leaks into the deploy', function () {
+    $hotFile = app(\Illuminate\Foundation\Vite::class)->hotFile();
+    file_put_contents($hotFile, 'http://[::1]:5173');
+    app()['env'] = 'production';
+
+    try {
+        $csp = (string) test()->get('/')->headers->get('Content-Security-Policy');
+
+        expect($csp)->not->toContain('5173')
+            ->and($csp)->not->toContain('ws://');
+    } finally {
+        @unlink($hotFile);
+        app()['env'] = 'testing';
+    }
+});
+
 it('web surfaces deny framing (X-Frame-Options: DENY)', function () {
     $r = secHeaderResponses();
     expect($r['web']->headers->get('X-Frame-Options'))->toBe('DENY');

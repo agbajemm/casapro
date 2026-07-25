@@ -34,10 +34,24 @@ class SecurityHeaders
         $mediaHost = (string) config('casapro.media_cdn_host', '');
         $reverbHost = (string) config('casapro.reverb_host', '');
 
-        $imgSrc = "img-src 'self' data:".($mediaHost ? " https://{$mediaHost}" : '');
+        // Vite dev server (hot file present, non-production only): module
+        // scripts, HMR websocket, styles, and fonts load from its origin, so
+        // the CSP must name it or the app renders blank in local dev. The hot
+        // file only exists while `npm run dev` runs; production is unaffected.
+        $viteOrigin = '';
+        $viteWs = '';
+        if (! app()->environment('production') && Vite::isRunningHot()) {
+            $viteOrigin = rtrim(trim((string) file_get_contents(Vite::hotFile())), '/');
+            $viteWs = str_replace(['https://', 'http://'], ['wss://', 'ws://'], $viteOrigin);
+        }
+
+        $imgSrc = "img-src 'self' data:"
+            .($mediaHost ? " https://{$mediaHost}" : '')
+            .($viteOrigin ? " {$viteOrigin}" : '');
         $connectSrc = "connect-src 'self'"
             .($mediaHost ? " https://{$mediaHost}" : '')
-            .($reverbHost ? " wss://{$reverbHost}" : '');
+            .($reverbHost ? " wss://{$reverbHost}" : '')
+            .($viteOrigin ? " {$viteOrigin} {$viteWs}" : '');
 
         // Virtual-tour embeds are the one frame-src exception (DECISIONS.md);
         // it is scoped to the public tour routes only.
@@ -53,10 +67,10 @@ class SecurityHeaders
             // framer-motion apply layout/animation via inline styles and injected
             // <style> tags that cannot carry a per-request nonce; CSS injection is
             // low-risk and cannot execute code. Arbitration logged in DECISIONS.md.
-            "script-src 'self' 'nonce-{$nonce}'",
-            "style-src 'self' 'unsafe-inline'",
+            "script-src 'self' 'nonce-{$nonce}'".($viteOrigin ? " {$viteOrigin}" : ''),
+            "style-src 'self' 'unsafe-inline'".($viteOrigin ? " {$viteOrigin}" : ''),
             $imgSrc,
-            "font-src 'self'",
+            "font-src 'self'".($viteOrigin ? " {$viteOrigin}" : ''),
             $connectSrc,
             $frameSrc,
             "frame-ancestors 'none'",
