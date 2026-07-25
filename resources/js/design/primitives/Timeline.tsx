@@ -34,7 +34,7 @@ export function Timeline({ items, className }: TimelineProps) {
           <span className={cn('absolute -left-[22px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-black/20', DOT[item.tone ?? 'neutral'])} aria-hidden="true" />
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-medium text-cp-porcelain">{item.title}</p>
-            {item.time && <span className="shrink-0 font-mono text-xs text-cp-porcelain/50">{item.time}</span>}
+            {item.time && <span className="shrink-0 font-mono text-xs text-cp-porcelain/70">{item.time}</span>}
           </div>
           {item.description && <p className="mt-0.5 text-sm text-cp-porcelain/60">{item.description}</p>}
         </li>

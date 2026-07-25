@@ -38,19 +38,17 @@ export function StatCard({ label, value, delta, icon, hint, tone = 'neutral', lo
       )}
 
       {delta && !loading && (
-        <div
-          className={cn(
-            'mt-2 inline-flex items-center gap-1 text-sm',
-            delta.direction === 'up' ? 'text-cp-jade' : delta.direction === 'down' ? 'text-cp-coral' : 'text-cp-porcelain/60',
-          )}
-        >
-          {delta.direction === 'up' && <ArrowUpIcon size={14} />}
-          {delta.direction === 'down' && <ArrowDownIcon size={14} />}
+        // The direction is carried by the arrow shape and its accent tint, never
+        // by accent-colored body text: coral and jade both fail AA as text on
+        // glass (R1 anti-pattern 4), so the value stays porcelain and legible.
+        <div className="mt-2 inline-flex items-center gap-1 text-sm text-cp-porcelain">
+          {delta.direction === 'up' && <ArrowUpIcon size={14} className="text-cp-jade" />}
+          {delta.direction === 'down' && <ArrowDownIcon size={14} className="text-cp-coral" />}
           <span>{delta.value}</span>
         </div>
       )}
 
-      {hint && !loading && <p className="mt-1 text-xs text-cp-porcelain/50">{hint}</p>}
+      {hint && !loading && <p className="mt-1 text-xs text-cp-porcelain/70">{hint}</p>}
     </GlassPanel>
   );
 }

@@ -24,7 +24,8 @@ const VARIANT: Record<Variant, string> = {
   // Gold primary carries ink labels (contrast 8.10) and a sheen sweep on hover.
   primary: 'cp-btn-primary bg-cp-gold text-cp-ink hover:brightness-105',
   positive: 'bg-cp-jade text-cp-ink hover:brightness-105',
-  destructive: 'bg-cp-coral text-cp-porcelain hover:brightness-105',
+  // Ink label on solid coral clears AA body (5.44:1); porcelain (3.03:1) does not.
+  destructive: 'bg-cp-coral text-cp-ink hover:brightness-105',
   ghost: 'cp-glass-1 text-cp-porcelain hover:bg-white/5',
 };
 
@@ -62,6 +63,18 @@ export const CasaButton = forwardRef<HTMLButtonElement, CasaButtonProps>(functio
   );
 
   if (href) {
+    // In-page anchors (#id) and external/protocol links must NOT be Inertia
+    // visits: an Inertia Link to a bare hash triggers a server round-trip that
+    // remounts the page and destroys sibling component state (WEB-Q2-001, where
+    // the waitlist success state was wiped by the hero CTA's #waitlist visit).
+    const isPlainAnchor = /^(#|https?:\/\/|mailto:|tel:)/.test(href);
+    if (isPlainAnchor) {
+      return (
+        <a href={href} className={classes}>
+          {content}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={classes}>
         {content}

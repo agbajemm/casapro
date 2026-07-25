@@ -86,7 +86,7 @@ export function Field({
         <label
           htmlFor={id}
           className={cn(
-            'pointer-events-none absolute left-3.5 top-1.5 text-xs text-cp-porcelain/50 transition-all',
+            'pointer-events-none absolute left-3.5 top-1.5 text-xs text-cp-porcelain/70 transition-all',
             Boolean(icon) && 'left-10',
             'peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-cp-gold-soft',
           )}
@@ -100,7 +100,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-cp-porcelain/50">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-cp-porcelain/70">
           {hint}
         </p>
       ) : null}
@@ -154,7 +154,7 @@ export function SelectField({ label, name, value, onChange, options, error, hint
       {error ? (
         <p className="mt-1 text-xs text-cp-coral">{error}</p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-cp-porcelain/50">{hint}</p>
+        <p className="mt-1 text-xs text-cp-porcelain/70">{hint}</p>
       ) : null}
     </div>
   );
@@ -211,7 +211,7 @@ export function OtpField({ length = 6, value, onChange, onComplete, autoFocus, d
         aria-describedby={`${id}-count`}
         className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-center font-mono text-3xl tracking-[0.5em] text-cp-porcelain outline-none focus:border-cp-gold/60"
       />
-      <p id={`${id}-count`} className="mt-2 text-center text-xs text-cp-porcelain/50">
+      <p id={`${id}-count`} className="mt-2 text-center text-xs text-cp-porcelain/70">
         {value.length} of {length} digits
       </p>
     </div>

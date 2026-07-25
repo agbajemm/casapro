@@ -68,7 +68,7 @@ export function Composer({
       </div>
       <div className="flex items-center justify-between px-2 pt-1">
         {canMentionEveryone && focused ? (
-          <span className="text-xs text-cp-porcelain/40">Type @everyone to notify the channel</span>
+          <span className="text-xs text-cp-porcelain/70">Type @everyone to notify the channel</span>
         ) : (
           <span />
         )}

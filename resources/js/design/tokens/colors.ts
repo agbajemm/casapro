@@ -38,5 +38,5 @@ export const textOnSolid = {
   onGold: 'text-cp-ink',
   onJade: 'text-cp-ink',
   onAmber: 'text-cp-ink',
-  onCoral: 'text-cp-porcelain',
+  onCoral: 'text-cp-ink',
 } as const;

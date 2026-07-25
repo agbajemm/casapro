@@ -39,7 +39,8 @@ const OUTLINE: Record<Tone, string> = {
 const SOLID: Record<Tone, string> = {
   positive: 'bg-cp-jade text-cp-ink',
   pending: 'bg-cp-amber text-cp-ink',
-  critical: 'bg-cp-coral text-cp-porcelain',
+  // Ink on solid coral clears AA body (5.44:1); porcelain (3.03:1) fails body.
+  critical: 'bg-cp-coral text-cp-ink',
   neutral: 'bg-white/15 text-cp-porcelain',
   info: 'bg-cp-gold text-cp-ink',
 };

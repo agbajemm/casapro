@@ -48,7 +48,7 @@ export function MessageBubble({ variant, author, time, pending = false, children
       >
         {author && !sent && <p className="mb-0.5 text-xs font-medium text-cp-gold-soft">{author}</p>}
         <div className="text-sm leading-relaxed">{children}</div>
-        {time && <p className={cn('mt-1 font-mono text-[11px]', sent ? 'text-cp-porcelain/50' : 'text-cp-porcelain/40')}>{time}</p>}
+        {time && <p className="mt-1 font-mono text-[11px] text-cp-porcelain/70">{time}</p>}
       </div>
     </motion.div>
   );

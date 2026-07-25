@@ -116,7 +116,7 @@ export function BadgeCard({
         {offline && lastValidAt ? (
           <p className="mt-4 rounded-lg bg-cp-amber/15 px-3 py-1.5 text-xs text-cp-amber">Offline. Last valid as of {lastValidAt}</p>
         ) : validUntil ? (
-          <p className="mt-4 text-xs text-cp-porcelain/50">Valid until {validUntil}</p>
+          <p className="mt-4 text-xs text-cp-porcelain/70">Valid until {validUntil}</p>
         ) : null}
       </div>
     </GlassPanel>

@@ -81,10 +81,10 @@ export function DeliveryStatusTracker({ current, steps, priority = false, classN
                 )}
               </span>
               <div className="flex items-baseline justify-between gap-3">
-                <p className={cn('text-sm font-medium', done || active ? 'text-cp-porcelain' : 'text-cp-porcelain/45')}>{LABEL[status]}</p>
-                {event?.time && <span className="shrink-0 font-mono text-xs text-cp-porcelain/50">{event.time}</span>}
+                <p className={cn('text-sm font-medium', done || active ? 'text-cp-porcelain' : 'text-cp-porcelain/70')}>{LABEL[status]}</p>
+                {event?.time && <span className="shrink-0 font-mono text-xs text-cp-porcelain/70">{event.time}</span>}
               </div>
-              {event?.actor && <p className="mt-0.5 text-xs text-cp-porcelain/55">by {event.actor}</p>}
+              {event?.actor && <p className="mt-0.5 text-xs text-cp-porcelain/70">by {event.actor}</p>}
             </motion.li>
           );
         })}

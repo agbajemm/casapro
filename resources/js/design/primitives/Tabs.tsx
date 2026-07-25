@@ -24,7 +24,7 @@ export function Tabs({ items, value, onChange, children, className }: TabsProps)
               onClick={() => onChange(item.id)}
               className={cn(
                 'relative inline-flex items-center gap-2 px-3 py-2.5 text-sm transition-colors',
-                active ? 'text-cp-porcelain' : 'text-cp-porcelain/55 hover:text-cp-porcelain/80',
+                active ? 'text-cp-porcelain' : 'text-cp-porcelain/70 hover:text-cp-porcelain',
               )}
             >
               {item.label}

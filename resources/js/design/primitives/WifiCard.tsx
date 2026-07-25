@@ -45,10 +45,10 @@ export function WifiCard({ ssid, password, security = 'WPA', hidden = false, ins
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-wider text-cp-porcelain/50">Network</p>
+          <p className="text-xs uppercase tracking-wider text-cp-porcelain/70">Network</p>
           <p className="truncate font-mono text-lg text-cp-porcelain">{ssid}</p>
 
-          <p className="mt-3 text-xs uppercase tracking-wider text-cp-porcelain/50">Password</p>
+          <p className="mt-3 text-xs uppercase tracking-wider text-cp-porcelain/70">Password</p>
           <div className="flex items-center gap-2">
             <span className={cn('font-mono text-lg text-cp-porcelain', !revealed && 'cp-blur-secret')} aria-hidden={!revealed}>
               {revealed ? password : '••••••••••'}
@@ -69,7 +69,17 @@ export function WifiCard({ ssid, password, security = 'WPA', hidden = false, ins
         </div>
 
         <div className="shrink-0 self-center rounded-2xl bg-cp-porcelain p-2.5">
-          <QRCodeSVG value={qrValue} size={116} fgColor={colors.ink} bgColor={colors.porcelain} level="M" />
+          {/* The QR SVG renders role="img"; name it for screen readers (axe
+              svg-img-alt). Name the network only, never the password. */}
+          <QRCodeSVG
+            value={qrValue}
+            size={116}
+            fgColor={colors.ink}
+            bgColor={colors.porcelain}
+            level="M"
+            title={`WiFi join code for ${ssid}`}
+            aria-label={`WiFi join code for ${ssid}`}
+          />
         </div>
       </div>
 
