@@ -40,7 +40,7 @@ Environment: mobile/ Flutter 3.44 / Dart 3.12, SDK C:\src\flutter. flutter analy
 - Severity: S2 (major). The playbook (2.3, 2.5) defines HQ Console, Estate Console, and Resident Web as browser surfaces authenticated by Sanctum SPA/session. route:list shows only POST /api/v1/auth/login (returns a bearer token, no web session) and no GET /login rendering Auth/Login.tsx. So every Inertia console/HQ/resident page exists as a component but no human can authenticate into it via a browser; only public surfaces (landing, styleguide, /v, /tour) are reachable. Surfaced by Q2's scope note.
 - Expected: a browser can log in and reach the authenticated Inertia consoles.
 - Fix owner: B1 (Core auth). Wire Sanctum SPA/session web auth.
-- Status: OPEN (fix dispatched)
+- Status: FIXED (82cdbce, web session login wired; pending Q re-verify)
 
 ## Q2 web E2E (Playwright, e2e/tests). Suite runs `npm run e2e` from e2e/ (workers pinned to 1: single-threaded `php artisan serve` collapses under parallel workers).
 
