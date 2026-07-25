@@ -55,18 +55,6 @@ parameters:
 			path: app/Modules/AI/Contracts/Stubs/DunningDraftsAdapter.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/OccupancyResolverStub.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$unit_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/OccupancyResolverStub.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1789,18 +1777,6 @@ parameters:
 			path: app/Modules/Badge/Services/BadgeService.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Badge/Services/BadgeService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Badge/Services/BadgeService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$role\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2275,12 +2251,6 @@ parameters:
 			path: app/Modules/Billing/Http/Controllers/RentReminderController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$unit_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Billing/Http/Controllers/RentReminderController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Billing\\Models\\Wallet\:\:\$balance\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2387,12 +2357,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Billing/Policies/ReceiptPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Billing/Policies/RentReminderPolicy.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Billing\\Models\\Wallet\:\:\$unit_id\.$#'
@@ -2570,12 +2534,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Billing\\Models\\Invoice\:\:\$due_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Billing/Services/InvoiceGenerationService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$type\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Billing/Services/InvoiceGenerationService.php
@@ -3199,18 +3157,6 @@ parameters:
 			path: app/Modules/Core/Automation/Actions/OpenClearanceChecklistAction.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$action\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Core/Automation/ApprovalService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Modules/Core/Automation/ApprovalService.php
-
-		-
 			message: '#^Parameter \#3 \$rule of class App\\Modules\\Core\\Automation\\Actions\\ActionContext constructor expects App\\Modules\\Core\\Models\\AutomationRule, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3247,18 +3193,6 @@ parameters:
 			path: app/Modules/Core/Automation/AutomationDispatcher.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$action\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Console/ApprovalsNudgeCommand.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$required_role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Console/ApprovalsNudgeCommand.php
-
-		-
 			message: '#^Parameter \#1 \$user of method App\\Modules\\Core\\Services\\NotificationWriter\:\:push\(\) expects App\\Models\\User\|int, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3277,37 +3211,7 @@ parameters:
 			path: app/Modules/Core/Database/Seeders/CoreSeeder.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$action\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Http/Controllers/ApprovalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Http/Controllers/ApprovalController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$decided_by\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Http/Controllers/ApprovalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$required_role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Http/Controllers/ApprovalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$requires_step_up\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Core/Http/Controllers/ApprovalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$status\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Core/Http/Controllers/ApprovalController.php
@@ -3649,12 +3553,6 @@ parameters:
 			path: app/Modules/Core/Http/Controllers/Web/WebAuthController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Models/Approval.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\AutomationRule\:\:\$status\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3701,12 +3599,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Core/Models/UserTwoFactor.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Approval\:\:\$required_role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Core/Policies/ApprovalPolicy.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\DeletionRequest\:\:\$estate_id\.$#'
@@ -4015,18 +3907,6 @@ parameters:
 			path: app/Modules/Deliveries/Http/Controllers/GateDeliveryController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Http/Controllers/GateDeliveryController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Identity\\Models\\Unit\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/Deliveries/Http/Controllers/GateDeliveryController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proof_photo_path\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4117,12 +3997,6 @@ parameters:
 			path: app/Modules/Deliveries/Seams/BadgeHandoverVerifierAdapter.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Seams/BadgeHandoverVerifierAdapter.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4142,12 +4016,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$member_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Seams/Fakes/FakeBadgeHandoverVerifier.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Deliveries/Seams/Fakes/FakeBadgeHandoverVerifier.php
@@ -5245,18 +5113,6 @@ parameters:
 			path: app/Modules/Diaspora/Http/Controllers/OwnerDashboardController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Diaspora/Http/Controllers/OwnerDashboardController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Diaspora/Http/Controllers/OwnerDashboardController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Deposits\\Models\\Inspection\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -5347,24 +5203,6 @@ parameters:
 			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$floor\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$ends_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5374,12 +5212,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$member_name\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Modules/Diaspora/Services/OwnerDashboardService.php
 
 		-
@@ -5761,12 +5593,6 @@ parameters:
 			path: app/Modules/Identity/Http/Controllers/InvitationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Identity/Http/Controllers/MemberController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$member_name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5791,25 +5617,7 @@ parameters:
 			path: app/Modules/Identity/Http/Controllers/MemberController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Identity/Http/Controllers/MemberController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$starts_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/MemberController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/MemberController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$unit_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Identity/Http/Controllers/MemberController.php
@@ -5887,31 +5695,7 @@ parameters:
 			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$starts_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$unit_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
@@ -5923,37 +5707,7 @@ parameters:
 			path: app/Modules/Identity/Http/Controllers/OccupancyController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$block\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/UnitController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$building_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/UnitController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$floor\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/UnitController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/UnitController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$sqm\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Http/Controllers/UnitController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$type\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Identity/Http/Controllers/UnitController.php
@@ -5989,28 +5743,10 @@ parameters:
 			path: app/Modules/Identity/Models/Invitation.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Models/UnitOccupancy.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$parent_occupancy_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Identity/Policies/MemberPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Policies/MemberPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Policies/OccupancyPolicy.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Invitation\:\:\$email\.$#'
@@ -6044,30 +5780,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$ends_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Services/OccupancyService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Modules/Identity/Services/OccupancyService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Identity/Services/OccupancyService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Identity/Services/OccupancyService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\:\:\$user_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Identity/Services/OccupancyService.php
@@ -6607,12 +6319,6 @@ parameters:
 			path: app/Modules/Messaging/Services/ChannelMembershipService.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\UnitOccupancy\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Identity\\Models\\UnitOccupancy\>\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Messaging/Services/ChannelMembershipService.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Messaging\\Models\\Channel\:\:\$estate_id\.$#'
 			identifier: property.notFound
 			count: 7
@@ -6979,12 +6685,6 @@ parameters:
 			path: app/Modules/Ops/Http/Controllers/MaintenanceScheduleController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Ops/Http/Controllers/MusterController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Ops\\Models\\Muster\:\:\$ended_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -7023,12 +6723,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Ops\\Models\\MusterCheckIn\:\:\$unit_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Modules/Ops/Http/Controllers/MusterController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Identity\\Models\\Unit\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
 			count: 1
 			path: app/Modules/Ops/Http/Controllers/MusterController.php
 
@@ -7847,18 +7541,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Payments/Services/RefundService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Payments/Services/VirtualAccountService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Identity\\Models\\Unit\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Payments/Services/VirtualAccountService.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Payments\\Models\\VirtualAccount\:\:\$account_number_last4\.$#'

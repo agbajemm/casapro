@@ -4,8 +4,10 @@ namespace App\Modules\Core\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Core\Models\Approval;
 use App\Modules\Core\Models\Estate;
 use App\Modules\Core\Services\AuthService;
+use App\Modules\Identity\Models\Unit;
 use App\Modules\Core\Services\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,16 +101,69 @@ class WebAuthController extends Controller
 
     // --- Role landings (the authenticated Inertia entry points) --------------
 
-    public function hq(): Response
-    {
-        return Inertia::render('HQ/Metrics');
-    }
-
     public function console(Request $request, Estate $estate): Response
     {
-        abort_unless($request->user()->belongsToEstate($estate->id), 403);
+        $this->authorizeEstateStaff($request->user(), $estate);
 
-        return Inertia::render('Identity/Units');
+        // TenantContext is bound by the estate middleware, so these queries are
+        // estate-scoped automatically (BelongsToEstate).
+        $units = Unit::with('activeOccupancies')
+            ->orderBy('block')
+            ->orderBy('label')
+            ->get()
+            ->map(function (Unit $unit) {
+                $occupancy = $unit->activeOccupancies->first();
+
+                return [
+                    'id' => $unit->id,
+                    'block' => $unit->block,
+                    'floor' => $unit->floor,
+                    'label' => $unit->label,
+                    'type' => $unit->type,
+                    'status' => $occupancy ? 'occupied' : 'vacant',
+                    'active_occupancy' => $occupancy
+                        ? ['id' => $occupancy->id, 'role' => $occupancy->role, 'user_id' => $occupancy->user_id]
+                        : null,
+                ];
+            });
+
+        return Inertia::render('Identity/Units', [
+            'units' => $units,
+            'approvalsCount' => Approval::where('status', 'pending')->count(),
+        ]);
+    }
+
+    public function approvals(Request $request, Estate $estate): Response
+    {
+        $this->authorizeEstateStaff($request->user(), $estate);
+
+        $approvals = Approval::where('status', 'pending')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (Approval $approval) => [
+                'id' => $approval->id,
+                'action' => $approval->action,
+                'required_role' => $approval->required_role,
+                'requires_step_up' => (bool) $approval->requires_step_up,
+                'created_at' => $approval->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('Identity/Approvals', ['approvals' => $approvals]);
+    }
+
+    /** Console surfaces are staff-only: residents and stayers use /home. */
+    private function authorizeEstateStaff(User $user, Estate $estate): void
+    {
+        abort_unless($user->belongsToEstate($estate->id), 403);
+
+        $membership = $user->estates()
+            ->wherePivot('status', 'active')
+            ->where('estates.id', $estate->id)
+            ->first();
+
+        $role = $membership?->pivot?->getAttribute('role');
+
+        abort_unless(in_array($role, self::STAFF_ROLES, true), 403);
     }
 
     public function home(): Response

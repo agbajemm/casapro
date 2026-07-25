@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { AmbientField, DesignProvider, GlassPanel, SegmentedControl, useTheme } from '@/design';
-import { HomeIcon, InboxIcon, InfoIcon } from '@/design';
+import { BellIcon, CarIcon, HomeIcon, InboxIcon, KeyIcon } from '@/design';
 import { Brand, SidebarNav, ThemeToggle, type NavItem } from './shellChrome';
 
 export interface ConsoleShellProps {
@@ -14,16 +14,22 @@ export interface ConsoleShellProps {
   gateVariant?: boolean;
 }
 
-const DEFAULT_NAV: NavItem[] = [
-  { label: 'Overview', href: '#', icon: <HomeIcon size={18} />, active: true },
-  { label: 'Money', href: '#', icon: <InfoIcon size={18} /> },
-  { label: 'Operations', href: '#', icon: <InfoIcon size={18} /> },
-  { label: 'Approvals', href: '#', icon: <InboxIcon size={18} /> },
-];
+/** Console nav: every entry is a real shipped surface (no stub hrefs). */
+function defaultNav(estateSlug: string | null): NavItem[] {
+  const base = estateSlug ? `/e/${estateSlug}/console` : '/console';
+  return [
+    { label: 'Overview', href: base, icon: <HomeIcon size={18} /> },
+    { label: 'Approvals', href: `${base}/approvals`, icon: <InboxIcon size={18} /> },
+    { label: 'Deliveries', href: '/console/deliveries', icon: <CarIcon size={18} /> },
+    { label: 'Messaging', href: '/console/messaging', icon: <BellIcon size={18} /> },
+    { label: 'Shortlet', href: '/console/shortlet/listings', icon: <KeyIcon size={18} /> },
+  ];
+}
 
 function ConsoleInner({ children, title, nav, approvalsCount = 0 }: ConsoleShellProps) {
   const { density, setDensity } = useTheme();
-  const items = (nav ?? DEFAULT_NAV).map((n) =>
+  const estate = (usePage().props as { estate?: { slug?: string } | null }).estate;
+  const items = (nav ?? defaultNav(estate?.slug ?? null)).map((n) =>
     n.label === 'Approvals' ? { ...n, badge: approvalsCount } : n,
   );
 

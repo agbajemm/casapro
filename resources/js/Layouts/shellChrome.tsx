@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link, usePage } from '@inertiajs/react';
 import { cn } from '@/design';
 import { SegmentedControl, useTheme } from '@/design';
 
@@ -8,6 +9,24 @@ export interface NavItem {
   icon?: ReactNode;
   badge?: number;
   active?: boolean;
+}
+
+/**
+ * Marks the nav item matching the current URL as active (longest-prefix wins),
+ * unless the caller set `active` explicitly on any item.
+ */
+export function useActiveNav(items: NavItem[]): NavItem[] {
+  const { url } = usePage();
+  if (items.some((item) => item.active !== undefined)) return items;
+
+  const path = url.split('?')[0].split('#')[0];
+  let best = '';
+  for (const item of items) {
+    if ((path === item.href || path.startsWith(`${item.href}/`)) && item.href.length > best.length) {
+      best = item.href;
+    }
+  }
+  return items.map((item) => ({ ...item, active: best !== '' && item.href === best }));
 }
 
 /** Dark / light theme toggle shared by the glass shells (never the gate). */
@@ -41,10 +60,11 @@ export function Brand({ subtitle }: { subtitle?: string }) {
 }
 
 export function SidebarNav({ items }: { items: NavItem[] }) {
+  const resolved = useActiveNav(items);
   return (
     <nav className="flex flex-col gap-1">
-      {items.map((item) => (
-        <a
+      {resolved.map((item) => (
+        <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? 'page' : undefined}
@@ -60,7 +80,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
               {item.badge}
             </span>
           )}
-        </a>
+        </Link>
       ))}
     </nav>
   );

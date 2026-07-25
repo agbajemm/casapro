@@ -1,7 +1,6 @@
 <?php
 
 use App\Modules\Core\Http\Controllers\Web\WebAuthController;
-use App\Modules\HQ\Http\Middleware\EnsureHqAdmin;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,14 +25,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
     Route::get('/email/verify', [WebAuthController::class, 'verifyNotice'])->name('verification.notice');
 
-    // Verified-account surfaces (auth + verified).
+    // Verified-account surfaces (auth + verified). The /hq web routes live in
+    // app/Modules/HQ/routes.php (cross-estate reads stay inside HQ).
     Route::middleware('verified')->group(function () {
-        Route::get('/hq', [WebAuthController::class, 'hq'])->middleware(EnsureHqAdmin::class)->name('hq.home');
         Route::get('/home', [WebAuthController::class, 'home'])->name('resident.home');
 
         // Tenant-scoped estate console (estate slug prefix + ResolveEstate).
         Route::prefix('/e/{estate}')->middleware('estate')->group(function () {
             Route::get('/console', [WebAuthController::class, 'console'])->name('console.home');
+            Route::get('/console/approvals', [WebAuthController::class, 'approvals'])->name('console.approvals');
         });
     });
 });

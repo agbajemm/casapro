@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { AmbientField, DesignProvider, GlassPanel, SegmentedControl, useTheme } from '@/design';
-import { BellIcon, HomeIcon, KeyIcon, UserIcon } from '@/design';
-import { Brand, ThemeToggle, type NavItem } from './shellChrome';
+import { BellIcon, CarIcon, HomeIcon, KeyIcon, WifiIcon } from '@/design';
+import { Brand, ThemeToggle, useActiveNav, type NavItem } from './shellChrome';
 import type { TextScale } from '@/design';
 
 export interface ResidentShellProps {
@@ -11,11 +11,13 @@ export interface ResidentShellProps {
   nav?: NavItem[];
 }
 
+/** Resident tabs: every entry is a real shipped surface (no stub hrefs). */
 const DEFAULT_NAV: NavItem[] = [
-  { label: 'Home', href: '#', icon: <HomeIcon size={22} />, active: true },
-  { label: 'Access', href: '#', icon: <KeyIcon size={22} /> },
-  { label: 'Alerts', href: '#', icon: <BellIcon size={22} /> },
-  { label: 'Profile', href: '#', icon: <UserIcon size={22} /> },
+  { label: 'Home', href: '/home', icon: <HomeIcon size={22} /> },
+  { label: 'Access', href: '/access-codes', icon: <KeyIcon size={22} /> },
+  { label: 'Wi-Fi', href: '/wifi', icon: <WifiIcon size={22} /> },
+  { label: 'Deliveries', href: '/deliveries', icon: <CarIcon size={22} /> },
+  { label: 'Messages', href: '/messaging', icon: <BellIcon size={22} /> },
 ];
 
 function TextSizeControl() {
@@ -36,7 +38,7 @@ function TextSizeControl() {
 }
 
 function ResidentInner({ children, title, nav }: ResidentShellProps) {
-  const items = nav ?? DEFAULT_NAV;
+  const items = useActiveNav(nav ?? DEFAULT_NAV);
   return (
     <div className="relative min-h-screen pb-24 sm:pb-0">
       {title && <Head title={title} />}
@@ -56,7 +58,7 @@ function ResidentInner({ children, title, nav }: ResidentShellProps) {
       {/* Bottom tab bar on mobile (tier-2 glass chrome). */}
       <nav className="cp-glass-2 fixed inset-x-0 bottom-0 z-30 flex items-center justify-around px-2 py-2 sm:hidden">
         {items.map((item) => (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             aria-current={item.active ? 'page' : undefined}
@@ -66,7 +68,7 @@ function ResidentInner({ children, title, nav }: ResidentShellProps) {
           >
             {item.icon}
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
     </div>

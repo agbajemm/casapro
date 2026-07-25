@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * [T] The heart of occupancy history (PLAYBOOK M1). Occupancies close, never delete.
+ *
+ * @property int $id
+ * @property int $estate_id
+ * @property int $unit_id
+ * @property int|null $user_id
+ * @property string $role
+ * @property string $status
  */
 class UnitOccupancy extends Model
 {

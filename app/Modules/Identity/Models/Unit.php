@@ -10,6 +10,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * [T] Tenant table (PLAYBOOK Section 5, B1).
+ *
+ * @property int $id
+ * @property int $estate_id
+ * @property int|null $building_id
+ * @property string|null $block
+ * @property string $label
+ * @property string|null $floor
+ * @property string|null $type
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, UnitOccupancy> $activeOccupancies
  */
 class Unit extends Model
 {

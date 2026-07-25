@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
 import { AmbientField, DesignProvider, GlassPanel } from '@/design';
-import { HomeIcon, InfoIcon, ShieldIcon, UserIcon } from '@/design';
+import { HomeIcon, ShieldIcon } from '@/design';
 import { Brand, SidebarNav, ThemeToggle, type NavItem } from './shellChrome';
 
 export interface HQShellProps {
@@ -10,11 +10,10 @@ export interface HQShellProps {
   nav?: NavItem[];
 }
 
+/** HQ nav: only shipped surfaces (metrics dashboard and the estates directory). */
 const DEFAULT_NAV: NavItem[] = [
-  { label: 'Estates', href: '#', icon: <HomeIcon size={18} />, active: true },
-  { label: 'Members', href: '#', icon: <UserIcon size={18} /> },
-  { label: 'Audit', href: '#', icon: <ShieldIcon size={18} /> },
-  { label: 'Platform', href: '#', icon: <InfoIcon size={18} /> },
+  { label: 'Overview', href: '/hq', icon: <ShieldIcon size={18} /> },
+  { label: 'Estates', href: '/hq/estates', icon: <HomeIcon size={18} /> },
 ];
 
 /** HQ admin surfaces (impersonation, audit, platform). Same glass system, HQ nav. */

@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * [T] Console Approvals inbox item (PLAYBOOK 7A).
+ *
+ * @property int $id
+ * @property int $estate_id
+ * @property string $action
+ * @property string $required_role
+ * @property bool $requires_step_up
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
  */
 class Approval extends Model
 {
