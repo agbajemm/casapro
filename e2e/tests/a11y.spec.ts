@@ -48,6 +48,9 @@ test('landing (/) has no serious or critical a11y violations over the gradient',
   ).toEqual([]);
 });
 
+// KNOWN DEFECTS WEB-Q2-002 (S2 color-contrast, 21 nodes) and WEB-Q2-003 (S3
+// svg-img-alt, 2 QR SVGs). Left asserting zero serious/critical so it fails
+// until the design-system primitives are remediated.
 test('styleguide (/styleguide) has no serious or critical a11y violations over the gradient', async ({ page }) => {
   const blocking = await audit(page, '/styleguide');
   expect(

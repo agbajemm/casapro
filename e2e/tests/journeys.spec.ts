@@ -49,6 +49,9 @@ test.describe('Landing (marketing) and waitlist to leads', () => {
     await expect(page.getByRole('link', { name: /request (early )?access/i }).first()).toBeVisible();
   });
 
+  // KNOWN DEFECT WEB-Q2-001 (S2): the POST succeeds (201, lead saved) but the
+  // component never renders its success state and the form resets. This test is
+  // intentionally left asserting the correct behaviour so it fails until fixed.
   test('waitlist submit reaches the leads endpoint and shows the success state', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: /request early access/i }).first().click();
@@ -125,8 +128,12 @@ test.describe('Styleguide design-system oracle', () => {
     await page.goto('/styleguide');
     // Credentials section holds BadgeCard, QrCard, WifiCard.
     await expect(page.locator('#credentials')).toBeVisible();
-    // WiFi reveal-on-hold card renders the seeded guest SSID.
-    await expect(page.locator('#credentials').getByText(/HarbourPoint_Guest/)).toBeVisible();
+    // WiFi reveal-on-hold card renders the seeded guest SSID. The SSID string
+    // also appears inside the card's instructions block, so scope to the SSID
+    // <p> (font-mono) and take the first match to avoid a strict-mode ambiguity.
+    await expect(
+      page.locator('#credentials p.font-mono', { hasText: 'HarbourPoint_Guest' }).first(),
+    ).toBeVisible();
     // Gate-code mint: six digit tiles.
     await page.locator('#gatecode').getByRole('button', { name: /mint a code/i }).click();
     await expect(page.locator('#gatecode .font-mono')).toHaveCount(6);
