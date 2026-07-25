@@ -13,7 +13,7 @@ export default function Home({ auth }: Props) {
   const name = auth?.user?.name ?? 'Resident';
 
   return (
-    <ResidentShell title="Home" home>
+    <ResidentShell title="Home">
       <GlassPanel tier={2} className="p-6">
         <h1 className="mb-1 font-display text-2xl text-cp-porcelain">Welcome, {name}</h1>
         <p className="mb-6 text-sm text-cp-gold-soft">Your estate at a glance.</p>

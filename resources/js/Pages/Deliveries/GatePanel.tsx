@@ -113,7 +113,7 @@ export default function GateDeliveryPanel({ estateId }: { estateId?: number }) {
 
       {walkUp && (
         <div className="cp-gate-surface p-6">
-          <Field label="Find unit" value={search} onChange={(e) => findUnits(e.target.value)} placeholder="Search by unit label" />
+          <Field label="Find unit" name="unit_search" value={search} onChange={(value) => findUnits(value)} />
           {units.length > 0 && !chosenUnit && (
             <ul className="mt-2 space-y-1">
               {units.map((u) => (
@@ -128,7 +128,7 @@ export default function GateDeliveryPanel({ estateId }: { estateId?: number }) {
           {chosenUnit && (
             <div className="mt-3 space-y-3">
               <p className="text-xl text-cp-porcelain">Unit {chosenUnit.label}</p>
-              <Field label="Vendor" value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="GIG, Jumia, Chowdeck" />
+              <Field label="Vendor" name="vendor" value={vendor} onChange={setVendor} />
               <CasaButton size="gate" variant="positive" fullWidth onClick={logWalkUp}>
                 Log arrival and ping unit
               </CasaButton>

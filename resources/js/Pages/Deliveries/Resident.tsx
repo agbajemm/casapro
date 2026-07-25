@@ -133,7 +133,7 @@ export default function ResidentDeliveries({ estateId, unitId }: { estateId?: nu
 
         <div className="rounded-2xl border border-white/10 p-5">
           <p className="mb-3 text-sm text-cp-porcelain/70">Expect a delivery</p>
-          <Field label="Vendor or courier" value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="Chowdeck, GIG, dispatch rider" />
+          <Field label="Vendor or courier" name="vendor" value={vendor} onChange={setVendor} />
           <div className="mt-3">
             <SegmentedControl
               options={[
@@ -187,7 +187,7 @@ export default function ResidentDeliveries({ estateId, unitId }: { estateId?: nu
                   <p className="text-cp-porcelain">{d.vendor ?? 'Delivery'}</p>
                   <p className="text-xs text-cp-porcelain/50">{d.unit?.label ? `Unit ${d.unit.label}` : ''}</p>
                 </div>
-                {d.perishable && <StatusChip label="Food" tone="warning" />}
+                {d.perishable && <StatusChip label="Food" tone="pending" />}
               </div>
               <DeliveryStatusTracker current={TRACKER_STATUS[d.status] ?? 'expected'} priority={d.perishable} />
               {d.status !== 'collected' && (

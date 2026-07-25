@@ -65,7 +65,7 @@ export default function ConsoleDeliveries({ estateId }: { estateId?: number }) {
       render: (d) => (
         <StatusChip
           label={d.status.replace(/_/g, ' ')}
-          tone={d.status === 'collected' ? 'positive' : d.perishable ? 'warning' : 'neutral'}
+          tone={d.status === 'collected' ? 'positive' : d.perishable ? 'pending' : 'neutral'}
         />
       ),
     },
