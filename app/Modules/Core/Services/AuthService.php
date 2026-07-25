@@ -64,6 +64,9 @@ class AuthService
             $user->name = $user->exists ? $user->name : $name;
             $user->phone = $phone ?? $user->phone;
             $user->password = $this->hasher->make($password);
+            // Accepting an emailed invitation proves control of the address, so
+            // the email is verified (web console requires a verified account).
+            $user->email_verified_at ??= now();
             $user->save();
 
             // Link membership + occupancy in the estate.
@@ -112,28 +115,11 @@ class AuthService
      */
     public function login(string $email, string $password, string $deviceName, ?string $ip): ?array
     {
-        $key = 'auth:fails:'.strtolower($email);
-        $fails = (int) Cache::get($key, 0);
+        $user = $this->attempt($email, $password);
 
-        if ($fails >= 5) {
-            $lockKey = 'auth:lock:'.strtolower($email);
-            if (Cache::get($lockKey)) {
-                return null; // still locked out
-            }
-            // exponential backoff window, capped at 5 minutes.
-            $seconds = min(2 ** ($fails - 5), 300);
-            Cache::put($lockKey, true, $seconds);
-        }
-
-        $user = User::where('email', $email)->first();
-
-        if (! $user || ! $this->hasher->check($password, $user->password)) {
-            Cache::put($key, $fails + 1, now()->addHour());
-
+        if (! $user) {
             return null;
         }
-
-        Cache::forget($key);
 
         $this->handleNewDevice($user, $deviceName, $ip);
 
@@ -141,6 +127,43 @@ class AuthService
         $token->accessToken->forceFill(['last_ip' => $ip])->save();
 
         return ['token' => $token->plainTextToken, 'user' => $user];
+    }
+
+    /**
+     * Verify credentials with the shared account lockout and uniform-failure
+     * semantics, returning the user or null. Used by both the API token login
+     * and the web session login (routes.php) so both share one lockout ledger.
+     */
+    public function attempt(string $email, string $password): ?User
+    {
+        $emailKey = strtolower($email);
+        $failKey = 'auth:fails:'.$emailKey;
+        $lockKey = 'auth:lock:'.$emailKey;
+
+        // A live lockout window refuses every attempt, even a correct password.
+        if (Cache::get($lockKey)) {
+            return null;
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (! $user || ! $this->hasher->check($password, $user->password)) {
+            $fails = (int) Cache::get($failKey, 0) + 1;
+            Cache::put($failKey, $fails, now()->addHour());
+
+            // From the 5th consecutive failure, arm an exponential backoff window
+            // (1s, 2s, 4s, ... capped at 5 minutes) that blocks the next attempt.
+            if ($fails >= 5) {
+                Cache::put($lockKey, true, max(1, min(2 ** ($fails - 5), 300)));
+            }
+
+            return null;
+        }
+
+        Cache::forget($failKey);
+        Cache::forget($lockKey);
+
+        return $user;
     }
 
     /** True when the account must use TOTP (privileged role) per SECURITY.md 4.2. */
@@ -254,7 +277,7 @@ class AuthService
         return true;
     }
 
-    private function verifyTotp(User $user, string $code): bool
+    public function verifyTotp(User $user, string $code): bool
     {
         $twoFactor = UserTwoFactor::where('user_id', $user->id)->first();
 

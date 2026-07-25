@@ -51,13 +51,24 @@ it('web surfaces send Referrer-Policy: strict-origin-when-cross-origin', functio
     expect($r['web']->headers->get('Referrer-Policy'))->toBe('strict-origin-when-cross-origin');
 });
 
-it('web surfaces send a Content-Security-Policy with frame-ancestors none (no unsafe-inline)', function () {
+it('web surfaces send a Content-Security-Policy with frame-ancestors none (script-src has no unsafe-inline)', function () {
     $r = secHeaderResponses();
     $csp = $r['web']->headers->get('Content-Security-Policy');
 
+    // script-src is the XSS-execution directive and must stay strict (nonce, no
+    // unsafe-inline/eval). style-src intentionally carries unsafe-inline for
+    // framer-motion/React inline styles (DECISIONS.md 2026-07-22), so the
+    // no-unsafe-inline assertion is scoped to script-src, not the whole policy.
+    $scriptSrc = collect(explode(';', (string) $csp))
+        ->map(fn ($d) => trim($d))
+        ->first(fn ($d) => str_starts_with($d, 'script-src'));
+
     expect($csp)->not->toBeNull()
         ->and($csp)->toContain("frame-ancestors 'none'")
-        ->and($csp)->not->toContain("unsafe-inline");
+        ->and($scriptSrc)->not->toBeNull()
+        ->and($scriptSrc)->not->toContain('unsafe-inline')
+        ->and($scriptSrc)->not->toContain('unsafe-eval')
+        ->and($scriptSrc)->toContain("'nonce-");
 });
 
 it('web surfaces deny framing (X-Frame-Options: DENY)', function () {

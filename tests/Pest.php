@@ -48,12 +48,17 @@ function makeEstate(string $slug = 'estate-a'): Estate
 
 function makeUser(string $name = 'Test User', string $password = 'CorrectHorse!9'): User
 {
-    return User::create([
+    $user = User::create([
         'name' => $name,
         'email' => Str::lower(Str::random(10)).'@test.dev',
         'password' => app(PasswordHasher::class)->make($password),
         'locale' => 'en',
     ]);
+
+    // Verified by default so web (auth + verified) routes are reachable in tests.
+    $user->forceFill(['email_verified_at' => now()])->save();
+
+    return $user;
 }
 
 function memberOf(Estate $estate, string $role = 'resident', ?User $user = null): User

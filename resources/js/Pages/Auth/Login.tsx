@@ -1,46 +1,18 @@
-import { useState, type FormEvent } from 'react';
-import { Head } from '@inertiajs/react';
-import { AmbientField, GlassPanel, Field, CasaButton, useToast } from '@/design';
+import { Head, useForm } from '@inertiajs/react';
+import { AmbientField, GlassPanel, Field, CasaButton } from '@/design';
 
 /**
- * CasaPro sign-in. Posts to the token endpoint (/api/v1/auth/login) and, on a
- * 409 totp challenge, hands off to the 2FA step. Enumeration-safe: the server
- * answers every failure with one uniform message.
+ * CasaPro web sign-in. Posts to the session login (POST /login) via Inertia so
+ * the browser gets a Sanctum session and the consoles become reachable. On a
+ * 2FA-enrolled account the server redirects to the challenge. Enumeration-safe:
+ * every failure returns one uniform message on the email field.
  */
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [deviceName] = useState('Web');
-  const [error, setError] = useState<string | undefined>();
-  const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
+  const form = useForm({ email: '', password: '' });
 
-  async function submit(e: FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setError(undefined);
-
-    try {
-      const res = await fetch('/api/v1/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email, password, device_name: deviceName }),
-      });
-      const body = await res.json();
-
-      if (!res.ok) {
-        setError(body?.error?.message ?? 'These credentials do not match our records.');
-        return;
-      }
-
-      window.localStorage.setItem('cp_token', body.data.token);
-      toast({ tone: 'positive', title: 'Signed in', description: `Welcome back, ${body.data.user.name}.` });
-      window.location.assign('/');
-    } catch {
-      setError('Could not reach the server. Try again.');
-    } finally {
-      setLoading(false);
-    }
+    form.post('/login');
   }
 
   return (
@@ -56,8 +28,9 @@ export default function Login() {
             label="Email"
             name="email"
             type="email"
-            value={email}
-            onChange={setEmail}
+            value={form.data.email}
+            onChange={(v) => form.setData('email', v)}
+            error={form.errors.email}
             autoComplete="email"
             inputMode="email"
             required
@@ -66,13 +39,13 @@ export default function Login() {
             label="Password"
             name="password"
             type="password"
-            value={password}
-            onChange={setPassword}
+            value={form.data.password}
+            onChange={(v) => form.setData('password', v)}
+            error={form.errors.password}
             autoComplete="current-password"
-            error={error}
             required
           />
-          <CasaButton type="submit" loading={loading} fullWidth>
+          <CasaButton type="submit" loading={form.processing} fullWidth>
             Sign in
           </CasaButton>
         </form>

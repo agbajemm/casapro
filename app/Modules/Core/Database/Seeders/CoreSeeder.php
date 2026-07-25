@@ -32,6 +32,13 @@ class CoreSeeder extends Seeder
         $totp = app(TotpService::class);
         $hasher = app(PasswordHasher::class);
 
+        // The web console requires verified accounts (auth + verified). Mark the
+        // harbor-point login accounts and the HQ admin verified.
+        User::whereIn('email', array_merge(
+            $estate->members()->pluck('users.email')->all(),
+            ['hq@casaproos.test'],
+        ))->whereNull('email_verified_at')->update(['email_verified_at' => now()]);
+
         // Mandatory TOTP for privileged actors (SECURITY.md 4.2).
         foreach (['admin@harborpoint.test', 'manager@harborpoint.test', 'hq@casaproos.test'] as $email) {
             $user = User::where('email', $email)->first();

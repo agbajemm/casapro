@@ -4,6 +4,38 @@ Format per issue: ID, severity (S1 blocker, S2 major, S3 minor, S4 polish), modu
 
 ---
 
+## Q3 mobile-lane QA (Flutter, F1-F6), pass 1
+
+Environment: mobile/ Flutter 3.44 / Dart 3.12, SDK C:\src\flutter. flutter analyze clean (0 issues). Deterministic suite `flutter test --exclude-tags=live` = 169 tests, 0 failures (done success:true). Live lane `flutter test --tags=live` against the seeded server on 127.0.0.1:8000 = 4 real live-API messaging tests, 0 skips (server reachable), 0 failures. Offline/PII audit: badge (Hive, public-verify mechanic, honest freshness stamp + liveness suppression once stale), wifi cards (secure storage, NO password field serialized - `WifiCard.toJson` omits it, reveal held in memory only), access codes (secure storage per checklist 12), deliveries cache (`Delivery.toCacheJson` strips `access_code` and `courier_phone`, asserted in test), message cache (Hive, read-only, pending/failed excluded, text-only) all conform to f-mobile checklist 8/10/11/12. No secret or PII persists to a plaintext store. No offline-PII defect.
+
+### Q3-MOB-001 (S3) Golden journey 12 (SOS on mobile) has NO mobile test at all
+- Module owner: F2 (resident screens) / B-side SOS owner.
+- Repro: product code exists at `mobile/lib/features/resident/sos/sos_screen.dart` and `mobile/lib/features/resident/sos/sos_repository.dart` (and the `hold_to_activate.dart` primitive it uses), but a search for `sos|panic|hold_to_activate|emergency` across `mobile/test/` and `mobile/integration_test/` returns ZERO files.
+- Expected: PLAYBOOK Section 12 journey 12 ("SOS pressed on mobile: security console alerts in near-realtime, incident logs, resolution closes the loop") is a named mobile golden journey; it should have at least a widget test on the SOS screen (hold-to-activate arming, repository call shape) and ideally an integration_test that raises an incident against the seeded API.
+- Actual: no widget test and no integration_test covers SOS. A safety-critical surface ships with no executable proof it fires.
+- Severity: S3 (shipped feature, zero coverage; raised above S4 because SOS is safety-relevant).
+- Status: OPEN.
+
+### Q3-MOB-002 (S4) Journey 5 (ticket with photo) has only a device-only integration test, no headless widget test
+- Module owner: F2 (resident screens) / B4 (ops).
+- Repro: the only mobile coverage for the ticket journey is `mobile/integration_test/resident/journey_5_ticket_test.dart`, which requires a booted device (see Q3-MOB-003). No widget/unit test for the ticket compose+photo surface exists under `mobile/test/` (grep `ticket|triage|sla|maintenance` in `test/` = none).
+- Expected: like J4/J7/J8/deliveries/messaging, the ticket journey should also carry a headless widget test so it is verifiable in a no-emulator CI lane, not only on a device.
+- Actual: ticket journey is unverifiable headlessly; in this environment (no buildable device, see Q3-MOB-003) it has zero executable coverage.
+- Severity: S4 (coverage thinness; a device-only test does exist).
+- Status: OPEN.
+
+### Q3-MOB-003 (S4, tracked deferral) On-device integration_test suite is unrunnable: Android build fails on a full disk; no windows/ desktop target scaffolded
+- Module owner: Orchestrator / environment (not a product-code defect).
+- Scope: the 12 files under `mobile/integration_test/` (foundation login, resident journeys 4/5/7/17, stayer journey, messaging send/mention/non-member, concierge SSE, push flow/token registration) are device-bound and are NOT executed by `flutter test` (which runs only `test/`). They were not exercised in this pass.
+- Attempt made (this pass): the pre-existing AVD `Medium_Phone_API_36.1` was booted successfully (adb `boot_completed=1`, `emulator-5554 device`), so the emulator path is viable. Running `flutter test integration_test/foundation/resident_login_test.dart -d emulator-5554 --dart-define=CASA_API_BASE=http://10.0.2.2:8000` then failed at `Gradle assembleDebug`. Root cause captured via `flutter build apk --debug`: `java.io.IOException: There is not enough space on the disk`. `df` shows C: 455G, 0 bytes available, 100% used.
+- Exact prerequisite to lift the deferral: free disk space on C: (currently 0 free), then re-run the emulator integration lane with the AVD booted and `--dart-define=CASA_API_BASE=http://10.0.2.2:8000`. Alternatively add a `mobile/windows/` desktop runner via `flutter create --platforms=windows .` and run `-d windows` - but scaffolding `mobile/windows/` is product-code territory outside the QA-owned paths, so it was deliberately NOT done here.
+- Expected: F1/F4/F5/F6 deferred their on-device integration_test runs to Q3; that lane needs a buildable target.
+- Actual: no buildable device target in this environment (disk full for Android; no windows/ runner). Widget + live-API lanes fully cover the contract-shaped behavior headlessly; the on-device end-to-end pass remains pending the prerequisite above.
+- Severity: S4 (environment/coverage-execution gap, not a product defect).
+- Status: OPEN (tracked limitation).
+
+---
+
 ## ORCH-001 (S2, B1/Core) No web session login: the Inertia consoles are unreachable in a browser
 - Severity: S2 (major). The playbook (2.3, 2.5) defines HQ Console, Estate Console, and Resident Web as browser surfaces authenticated by Sanctum SPA/session. route:list shows only POST /api/v1/auth/login (returns a bearer token, no web session) and no GET /login rendering Auth/Login.tsx. So every Inertia console/HQ/resident page exists as a component but no human can authenticate into it via a browser; only public surfaces (landing, styleguide, /v, /tour) are reachable. Surfaced by Q2's scope note.
 - Expected: a browser can log in and reach the authenticated Inertia consoles.
