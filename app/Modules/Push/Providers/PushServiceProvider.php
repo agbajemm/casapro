@@ -16,12 +16,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires the push rail: the 'push' notification channel, the FCM driver flag
- * override, the HQ policy gates, the throttle.default limiter (defensively), the
- * morning-summary command and its 07:00 Africa/Lagos schedule. Registered from the
- * module's api.php so nothing touches bootstrap/providers.php (orchestrator-owned),
- * the same driver pattern as the other external services. FakePushDriver stays the
- * default so CI is keyless.
+ * Sets up push notifications: the 'push' notification channel, driver selection
+ * (FCM when PUSH_DRIVER=fcm), the HQ authorization rules, the default rate limit,
+ * and the morning-summary command with its 07:00 Africa/Lagos schedule. Registered
+ * from the module's api.php. FakePushDriver is the default, so tests need no keys.
  */
 class PushServiceProvider extends ServiceProvider
 {
@@ -30,9 +28,8 @@ class PushServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Real FCM delivery lights up only under PUSH_DRIVER=fcm; the fake driver
-        // (bound by DriverServiceProvider) stays the default. A REQUESTS entry asks
-        // the orchestrator to add the 'fcm' case to DriverServiceProvider for the
-        // canonical lifecycle; this self-bind is authoritative meanwhile.
+        // (bound by DriverServiceProvider) stays the default. DriverServiceProvider has
+        // no 'fcm' case yet, so this self-bind is the authoritative FCM binding.
         if (config('casapro.features.push.driver') === 'fcm') {
             $this->app->singleton(PushDriver::class, fn () => new FcmPushDriver);
         }

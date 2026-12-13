@@ -15,8 +15,8 @@ use Kreait\Firebase\Messaging\RawMessageFromArray;
  * stay green with no code change (Addendum B B2). Credentials come from
  * FIREBASE_CREDENTIALS (a gitignored service-account JSON), never the database.
  *
- * A REQUESTS entry asks the orchestrator to add the 'fcm' case to
- * DriverServiceProvider (orchestrator-owned); this class self-binds nothing.
+ * PushServiceProvider binds this driver when PUSH_DRIVER=fcm; this class
+ * self-binds nothing.
  *
  * Return contract for pruning (checklist item 6): send() returns false ONLY for a
  * permanent invalid-token error (UNREGISTERED / invalid argument), which the

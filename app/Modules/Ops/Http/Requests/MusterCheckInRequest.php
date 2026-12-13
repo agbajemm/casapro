@@ -2,7 +2,7 @@
 
 namespace App\Modules\Ops\Http\Requests;
 
-/** Muster check-in (ops.md): QR or manual mark of a person/unit as safe. */
+/** Muster check-in (ops.md): records a person or unit as accounted for during a muster, by QR scan or manual entry. */
 class MusterCheckInRequest extends OpsFormRequest
 {
     /** @return array<string, mixed> */

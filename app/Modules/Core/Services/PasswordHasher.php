@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Hash;
  * configuration. check() uses password_verify so it transparently handles both
  * Argon2id and any legacy bcrypt hash.
  *
- * A REQUESTS.md entry asks the orchestrator to persist the argon2id default in
- * config/hashing.php; this service and the module boot are self-sufficient meanwhile.
+ * config/hashing.php does not pin argon2id yet; this service and the module boot
+ * are self-sufficient without it.
  */
 class PasswordHasher
 {

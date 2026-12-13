@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Additive extension of B1's notification_preferences (never a rewrite). push.md
  * adds a message preview_level key (full | sender | generic, default sender per
- * B3) that narrows community push previews. A REQUESTS entry asks Core to surface
- * this key on GET/PUT /me/notification-preferences; the push engine reads the
- * column directly meanwhile so the preference is honored end to end.
+ * B3) that narrows community push previews. GET/PUT /me/notification-preferences
+ * does not surface this key yet; the push engine reads the column directly so the
+ * preference is honored end to end.
  *
  * MariaDB 10.4 note: the column is given a non-null default so existing rows are
  * backfilled without a useCurrent concern (it is a string, not a timestamp).

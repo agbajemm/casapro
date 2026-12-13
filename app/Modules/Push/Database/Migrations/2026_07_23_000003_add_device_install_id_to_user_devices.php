@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Schema;
  * device be identified by a stable install id so that an FCM onTokenRefresh
  * rotation swaps the token on the existing row instead of leaving a duplicate.
  * B1's table upserts by (user_id, fcm_token); this column lets the push module's
- * DeviceRegistrar upsert by install id. A REQUESTS entry asks Core to route
- * POST /me/devices through the registrar so the endpoint gains the same semantics.
+ * DeviceRegistrar upsert by install id. Routing POST /me/devices through the
+ * registrar would give the endpoint the same semantics.
  */
 return new class extends Migration
 {

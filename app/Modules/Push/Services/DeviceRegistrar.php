@@ -8,9 +8,9 @@ use App\Modules\Core\Models\UserDevice;
 /**
  * Owner-enforced device registry semantics for the push rail (push.md Section 3,
  * checklist items 5 and 15). Operates on B1's user_devices model (never rewrites
- * B1's controller); a REQUESTS entry asks Core to route POST /me/devices through
- * this registrar so the endpoint gains upsert-by-install-id and the occupant-only
- * rule. Tested at the service level here regardless of that wiring.
+ * B1's controller). Routing POST /me/devices through this registrar would give the
+ * endpoint upsert-by-install-id and the occupant-only rule. Tested at the service
+ * level here regardless of that wiring.
  *
  * Upsert-by-install-id: a physical device carries a stable install id; on FCM
  * onTokenRefresh the client re-registers with the same install id and a new token,

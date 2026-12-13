@@ -18,8 +18,8 @@ info:
     send the X-Estate-Id header; NO-TENANT and PUBLIC endpoints omit it. Endpoints that
     move money or mint access credentials accept an Idempotency-Key header.
   license:
-    name: Proprietary
-    url: https://casaproos.com
+    name: Apache 2.0
+    identifier: Apache-2.0
 servers:
 - url: /api/v1
   description: Primary API prefix. All paths are under this base except the absolute public badge verification
