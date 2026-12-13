@@ -38,7 +38,7 @@ use Laravel\Sanctum\Sanctum;
  * One-time boot wiring for the B5 modules, invoked from each module api.php.
  * Idempotent (guarded per app instance, since the container is rebuilt between
  * tests). Keeps all cross-cutting registration (throttles, policies, seam
- * bindings) in one reviewable place, none of it touching orchestrator-owned
+ * bindings) in one place, none of it touching orchestrator-owned
  * config or shared routes.
  *
  * Seams to B3 (Access/Badge/WiFi) and B4 (Ops) default to fakes here and are

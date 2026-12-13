@@ -42,9 +42,8 @@ use Laravel\Sanctum\Sanctum;
 /**
  * One-time boot wiring for the B2 modules, invoked from each module api.php.
  * Idempotent: guarded so it runs once regardless of module load order. Keeps all
- * cross-cutting registration (throttles, policies, seam bindings, the Paystack
- * driver flag override, schedule jobs) in a single reviewable place, none of it
- * touching orchestrator-owned config or shared routes.
+ * cross-cutting registration (throttles, policies, seam bindings, Paystack driver
+ * selection, schedule jobs) in one place, without editing shared config or routes.
  */
 class ModuleBootstrap
 {

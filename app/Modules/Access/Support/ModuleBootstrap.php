@@ -23,7 +23,7 @@ use Laravel\Sanctum\Sanctum;
  * One-time boot wiring for the B3 modules (Access, Badge, WiFi), invoked from each
  * module api.php. Idempotent per app instance. Keeps all cross-cutting registration
  * (policies, the ActionRegistry revocation-sweep decorator, the
- * schedule + console commands) in one reviewable place, none of it touching
+ * schedule + console commands) in one place, none of it touching
  * orchestrator-owned config or shared routes.
  */
 class ModuleBootstrap

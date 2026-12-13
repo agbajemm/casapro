@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Route;
  * Push notifications API (docs/api/push.md). Owned by B9. The device lifecycle
  * (POST/GET/DELETE /me/devices) and the notification-preference endpoints are
  * Core-owned (B1) surfaces the push rail consumes; this module registers only the
- * HQ deliverability observability endpoints plus the module service provider (the
- * 'push' channel, the FCM driver flag, policy gates, the morning-summary schedule),
- * so bindings load without touching bootstrap/providers.php (orchestrator-owned).
+ * HQ deliverability endpoints plus the module service provider (the 'push'
+ * channel, FCM driver selection, HQ authorization, the morning-summary schedule),
+ * so bindings load without editing bootstrap/providers.php.
  */
 app()->register(PushServiceProvider::class);
 

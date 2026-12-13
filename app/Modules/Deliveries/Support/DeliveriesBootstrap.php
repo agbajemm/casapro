@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * One-time boot wiring for B10 Deliveries, invoked from the module api.php. Idempotent
  * per app instance (the container is rebuilt between tests). Keeps all cross-cutting
- * registration in one reviewable place, none of it touching orchestrator-owned config
+ * registration in one place, none of it touching orchestrator-owned config
  * or shared routes: policies, the seam bindings (real B3 adapters win over the fakes),
  * the LockerDriver selection, the occupancy.closed ActionRegistry handler, and the
  * schedule + console commands.
