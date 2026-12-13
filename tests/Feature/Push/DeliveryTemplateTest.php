@@ -31,6 +31,7 @@ it('keeps courier names but redacts a phone number leak', function () {
     expect($safe->getBody())->toContain('Chowdeck');
 
     // A courier field carrying a phone number would trip the central guard.
-    $leak = PushTemplates::deliveryArrived('Rider 08031234567', 700, true, 3);
+    // Local format (0 + ten digits), built from the fixture helper.
+    $leak = PushTemplates::deliveryArrived('Rider 0'.substr(testPhone(31234567), 4), 700, true, 3);
     expect(RedactionGuard::passes($leak->getTitle(), $leak->getBody()))->toBeFalse();
 });

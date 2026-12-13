@@ -12,6 +12,7 @@ use App\Modules\Deliveries\Models\SavedVendor;
 use App\Modules\Identity\Models\Unit;
 use App\Modules\Identity\Models\UnitOccupancy;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\Support\DemoPhone;
 use Illuminate\Database\Seeder;
 
 /**
@@ -58,7 +59,7 @@ class DeliverySeeder extends Seeder
                 'expected_by_user_id' => $residentA->id,
                 'status' => 'expected',
                 'description' => 'Jollof and drinks',
-                'courier_phone' => '+2348055556666',
+                'courier_phone' => DemoPhone::make(2),
                 'perishable' => true,
                 'drop_preference' => 'call_me',
             ],
@@ -80,7 +81,7 @@ class DeliverySeeder extends Seeder
                 'logged_by_user_id' => $security->id,
                 'status' => 'in_custody',
                 'courier_name' => 'Musa',
-                'courier_phone' => '+2348077778888',
+                'courier_phone' => DemoPhone::make(3),
                 'description' => 'Boxed parcel',
                 'custody_location' => 'Shelf C3',
                 'arrived_at' => now()->subHours(2),
@@ -127,7 +128,7 @@ class DeliverySeeder extends Seeder
 
         // 5. A flagged courier tied to the M2 watchlist / network flags.
         CourierFlag::withoutEstateScope()->firstOrCreate(
-            ['estate_id' => $estate->id, 'courier_phone' => '+2348099990000'],
+            ['estate_id' => $estate->id, 'courier_phone' => DemoPhone::make(4)],
             ['courier_name' => 'Flagged Rider', 'reason' => 'Repeated aggressive conduct at the gate', 'created_by' => $security->id],
         );
     }

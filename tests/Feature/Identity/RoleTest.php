@@ -13,7 +13,7 @@ it('grants a role after step-up and audits it', function () {
     $target = memberOf($estate, 'resident');
     $headers = roleHeaders($admin, $estate);
 
-    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => 'CorrectHorse!9'])->assertOk();
+    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => testPassword()])->assertOk();
 
     $this->withHeaders($headers)->postJson("/api/v1/estates/current/members/{$target->id}/roles", ['role' => 'accountant'])
         ->assertCreated()->assertJsonPath('data.roles', fn ($roles) => in_array('accountant', $roles, true));
@@ -37,7 +37,7 @@ it('abuse: a manager (not admin) cannot grant roles', function () {
     $target = memberOf($estate, 'resident');
     $headers = roleHeaders($manager, $estate);
 
-    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => 'CorrectHorse!9'])->assertOk();
+    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => testPassword()])->assertOk();
 
     $this->withHeaders($headers)->postJson("/api/v1/estates/current/members/{$target->id}/roles", ['role' => 'accountant'])
         ->assertStatus(403);

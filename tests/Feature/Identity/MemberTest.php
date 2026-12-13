@@ -16,7 +16,7 @@ it('lets the primary resident register a household member', function () {
     $occupancy = UnitOccupancy::create(['unit_id' => $unit->id, 'user_id' => $resident->id, 'role' => 'owner', 'starts_at' => now(), 'status' => 'active']);
 
     $this->withHeaders(memHeaders($resident, $estate))->postJson("/api/v1/occupancies/{$occupancy->id}/members", [
-        'role' => 'domestic_staff', 'name' => 'Grace Udo', 'phone' => '+2348090000000', 'relationship' => 'housekeeper',
+        'role' => 'domestic_staff', 'name' => 'Grace Udo', 'phone' => testPhone(5), 'relationship' => 'housekeeper',
     ])->assertCreated()->assertJsonPath('data.parent_occupancy_id', $occupancy->id);
 });
 

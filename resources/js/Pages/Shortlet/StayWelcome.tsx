@@ -21,7 +21,7 @@ interface Provisioning {
     badge: { type: string; token: string; name: string; unit_label: string; estate: string; verify_url: string; expires_at: string } | null;
     gate_code: { code: string | null; qr_token: string; window_start: string; window_end: string; max_uses: number | null } | null;
     wifi_card: { ssid: string; reveal_token: string | null; wifi_qr: string; expires_at: string } | null;
-    welcome_pack: { checkin_instructions_html: string; support_phone: string; house_rules_ack_required: boolean; amenities: string[] };
+    welcome_pack: { checkin_instructions_html: string; support_phone: string | null; house_rules_ack_required: boolean; amenities: string[] };
 }
 
 interface Props {
@@ -99,7 +99,9 @@ export default function StayWelcome({ booking, provisioning, estateName }: Props
                                 Read and accept house rules
                             </CasaButton>
                         )}
-                        <p className="text-center text-xs text-cp-porcelain/60">Support: {p.welcome_pack.support_phone}</p>
+                        {p.welcome_pack.support_phone && (
+                            <p className="text-center text-xs text-cp-porcelain/60">Support: {p.welcome_pack.support_phone}</p>
+                        )}
                     </GlassPanel>
                 )}
             </div>

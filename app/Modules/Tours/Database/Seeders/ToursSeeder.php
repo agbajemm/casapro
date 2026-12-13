@@ -10,6 +10,7 @@ use App\Modules\Tours\Models\TourSlot;
 use App\Modules\Tours\Models\TourUnitAvailability;
 use App\Modules\Tours\Services\TourService;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\Support\DemoPhone;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -41,7 +42,7 @@ class ToursSeeder extends Seeder
                 'virtual_tours' => [
                     ['kind' => 'matterport', 'embed_url' => 'https://my.matterport.com/show/?m=demo'],
                 ],
-                'contact' => ['phone' => '+2348090000000', 'email' => 'lease@harborpoint.test'],
+                'contact' => ['phone' => DemoPhone::make(8), 'email' => 'lease@harborpoint.test'],
             ],
         );
 
@@ -69,7 +70,7 @@ class ToursSeeder extends Seeder
             $result = $service->createRequest($estate, [
                 'name' => 'Tunde Bello',
                 'email' => 'tunde@example.com',
-                'phone' => '+2348021112222',
+                'phone' => DemoPhone::make(9),
                 'unit_id' => $unit?->id,
                 'preferred_dates' => [Carbon::tomorrow()->addDay()->toDateString()],
                 'message' => 'Looking to move in September.',

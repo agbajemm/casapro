@@ -12,6 +12,7 @@ use App\Modules\Shortlet\Models\ShortletListing;
 use App\Modules\Shortlet\Seams\LevyBilling;
 use App\Modules\Shortlet\Services\ProvisioningService;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\Support\DemoPhone;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -95,7 +96,7 @@ class ShortletSeeder extends Seeder
                 'stayer_user_id' => $lola->id,
                 'stayer_name' => $lola->name,
                 'stayer_email' => $lola->email,
-                'stayer_phone' => '+2348030000000',
+                'stayer_phone' => DemoPhone::make(7),
                 'check_in' => $checkIn->toDateString(),
                 'check_out' => $checkOut->toDateString(),
                 'nights' => $nights,

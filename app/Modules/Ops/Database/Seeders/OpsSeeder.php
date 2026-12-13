@@ -19,6 +19,7 @@ use App\Modules\Ops\Models\Ticket;
 use App\Modules\Ops\Models\Vendor;
 use App\Modules\Ops\Models\VendorDocument;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\Support\DemoPhone;
 use Illuminate\Database\Seeder;
 
 /**
@@ -177,7 +178,7 @@ class OpsSeeder extends Seeder
     {
         $staff = StaffProfile::updateOrCreate(
             ['estate_id' => $estateId, 'name' => 'Emeka Guard'],
-            ['role' => 'guard', 'phone' => '+2348010000001', 'employment_type' => 'full_time', 'active' => true],
+            ['role' => 'guard', 'phone' => DemoPhone::make(5), 'employment_type' => 'full_time', 'active' => true],
         );
 
         $shift = Shift::updateOrCreate(
@@ -207,7 +208,7 @@ class OpsSeeder extends Seeder
     {
         $vendor = Vendor::updateOrCreate(
             ['estate_id' => $estateId, 'name' => 'LiftCare Nigeria'],
-            ['category' => 'lift', 'contact_name' => 'Bola A.', 'phone' => '+2348020000002', 'doc_status' => 'expiring', 'status' => 'active'],
+            ['category' => 'lift', 'contact_name' => 'Bola A.', 'phone' => DemoPhone::make(6), 'doc_status' => 'expiring', 'status' => 'active'],
         );
 
         // Document expiring inside the 7-day alert band.

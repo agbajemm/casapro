@@ -59,10 +59,10 @@ it('destroys the device registry on NDPR anonymization', function () {
 });
 
 it('lists devices among the NDPR data-export includes', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     $headers = bearer($user);
 
-    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => 'CorrectHorse!9'])->assertOk();
+    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => testPassword()])->assertOk();
     $this->withHeaders($headers)->postJson('/api/v1/me/data-export')->assertStatus(202);
 
     $this->withHeaders($headers)->getJson('/api/v1/me/data-export')

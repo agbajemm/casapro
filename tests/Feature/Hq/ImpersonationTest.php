@@ -18,7 +18,7 @@ it('starts impersonation after step-up and audits both edges with the real actor
     $target = memberOf($estate, 'resident');
     $headers = bearer($hq);
 
-    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => 'CorrectHorse!9'])->assertOk();
+    $this->withHeaders($headers)->postJson('/api/v1/auth/step-up', ['method' => 'password', 'code' => testPassword()])->assertOk();
 
     $start = $this->withHeaders($headers)->postJson('/api/v1/hq/impersonation/start', [
         'estate_id' => $estate->id, 'user_id' => $target->id, 'reason' => 'billing support #5521',

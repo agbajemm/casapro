@@ -54,7 +54,7 @@ it('resident expects a delivery: mints a purpose:delivery M2 code, IDEMPOTENT', 
             'vendor' => 'Chowdeck',
             'description' => 'Jollof and drinks',
             'kind' => 'expected',
-            'courier_phone' => '+2348055556666',
+            'courier_phone' => testPhone(1),
             'drop_preference' => 'call_me',
             'perishable' => true,
         ], b3_headers($this->estate, 'del-key-1'))
@@ -74,7 +74,7 @@ it('resident expects a delivery: mints a purpose:delivery M2 code, IDEMPOTENT', 
     $this->withToken(b3_token($this->resident))
         ->postJson('/api/v1/deliveries', [
             'unit_id' => $this->unit->id, 'vendor' => 'Chowdeck', 'description' => 'Jollof and drinks',
-            'kind' => 'expected', 'courier_phone' => '+2348055556666', 'drop_preference' => 'call_me', 'perishable' => true,
+            'kind' => 'expected', 'courier_phone' => testPhone(1), 'drop_preference' => 'call_me', 'perishable' => true,
         ], b3_headers($this->estate, 'del-key-1'))
         ->assertStatus(201)
         ->assertJsonPath('meta.idempotent_replay', true);
@@ -267,7 +267,7 @@ it('walk-up log pings the unit and grants no entry', function () {
     $resp = $this->withToken(b3_token($this->security))
         ->postJson('/api/v1/gate/deliveries', [
             'unit_id' => $this->unit->id, 'vendor' => 'GIG Logistics', 'courier_name' => 'Musa',
-            'courier_phone' => '+2348077778888',
+            'courier_phone' => testPhone(2),
         ], b3_headers($this->estate))
         ->assertCreated()
         ->assertJsonPath('data.status', 'arrived') // arrived, NEVER collected/entry-granted
@@ -296,13 +296,13 @@ it('the guard board carries no courier phone or resident PII', function () {
     Delivery::withoutEstateScope()->create([
         'estate_id' => $this->estate->id, 'unit_id' => $this->unit->id, 'kind' => 'walkup',
         'status' => 'arrived', 'vendor' => 'GIG', 'courier_name' => 'Musa',
-        'courier_phone' => '+2348012345678', 'arrived_at' => now(),
+        'courier_phone' => testPhone(3), 'arrived_at' => now(),
     ]);
 
     $resp = $this->withToken(b3_token($this->security))
         ->getJson('/api/v1/gate/deliveries', b3_headers($this->estate))->assertOk();
 
-    expect($resp->getContent())->not->toContain('+2348012345678');
+    expect($resp->getContent())->not->toContain(testPhone(3));
     expect($resp->json('data.0'))->not->toHaveKey('courier_phone');
 });
 
@@ -396,7 +396,7 @@ it('the console analytics returns peak hours, vendor mix, and custody-aging buck
 it('the PII purge nulls courier phone past the window but keeps the record and trail', function () {
     $delivery = Delivery::withoutEstateScope()->create([
         'estate_id' => $this->estate->id, 'unit_id' => $this->unit->id, 'kind' => 'walkup',
-        'status' => 'collected', 'courier_phone' => '+2348011112222',
+        'status' => 'collected', 'courier_phone' => testPhone(4),
         'collected_at' => now()->subDays(200),
     ]);
     DeliveryEvent::create([

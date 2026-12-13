@@ -14,7 +14,7 @@ beforeEach(function () {
     TourPage::withoutEstateScope()->create([
         'estate_id' => $this->estate->id, 'published' => true,
         'amenities' => ['Pool', 'Gym'], 'gallery' => [], 'virtual_tours' => [],
-        'contact' => ['phone' => '+2348090000000', 'email' => 'lease@test.dev'],
+        'contact' => ['phone' => testPhone(6), 'email' => 'lease@test.dev'],
     ]);
 });
 

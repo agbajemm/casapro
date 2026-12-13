@@ -17,7 +17,9 @@ use App\Modules\Core\Models\Estate;
 use App\Modules\Identity\Models\Unit;
 use App\Modules\Identity\Models\UnitOccupancy;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\Support\DemoPhone;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 /**
  * M2 demo data (build order Seeds). Active codes of each type plus one expired,
@@ -52,7 +54,7 @@ class AccessSeeder extends Seeder
         // A visitor profile for the recurring driver code.
         $visitor = Visitor::firstOrCreate(
             ['estate_id' => $estate->id, 'name' => 'Emeka Driver'],
-            ['created_by' => $residentA->id, 'phone' => '+2348011112222'],
+            ['created_by' => $residentA->id, 'phone' => DemoPhone::make(1)],
         );
 
         $this->seedCode($service, $estate, $unit, $residentA, $occupancy, 'single', 'visitor', '100001', now()->addDay());
@@ -154,8 +156,8 @@ class AccessSeeder extends Seeder
         string $type,
         string $purpose,
         string $code,
-        \Illuminate\Support\Carbon $endsAt,
-        ?\Illuminate\Support\Carbon $startsAt = null,
+        Carbon $endsAt,
+        ?Carbon $startsAt = null,
         ?int $maxUses = null,
         ?int $visitorId = null,
         ?array $schedule = null,

@@ -15,7 +15,7 @@ it('renders the login page for a guest', function () {
 it('logs an hq admin in over the web session and reaches the HQ console', function () {
     $hq = makeHqAdmin();
 
-    $this->post('/login', ['email' => $hq->email, 'password' => 'CorrectHorse!9'])
+    $this->post('/login', ['email' => $hq->email, 'password' => testPassword()])
         ->assertRedirect('/hq');
 
     $this->assertAuthenticatedAs($hq);
@@ -28,7 +28,7 @@ it('redirects a staff member to their estate console after login', function () {
     $estate = makeEstate();
     $manager = memberOf($estate, 'estate_manager');
 
-    $this->post('/login', ['email' => $manager->email, 'password' => 'CorrectHorse!9'])
+    $this->post('/login', ['email' => $manager->email, 'password' => testPassword()])
         ->assertRedirect("/e/{$estate->slug}/console");
 
     $this->assertAuthenticatedAs($manager);
@@ -38,12 +38,12 @@ it('redirects a resident to /home after login', function () {
     $estate = makeEstate();
     $resident = memberOf($estate, 'resident');
 
-    $this->post('/login', ['email' => $resident->email, 'password' => 'CorrectHorse!9'])
+    $this->post('/login', ['email' => $resident->email, 'password' => testPassword()])
         ->assertRedirect('/home');
 });
 
 it('abuse: rejects a wrong password with a uniform error and locks out after five tries', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
 
     for ($i = 0; $i < 5; $i++) {
         $this->post('/login', ['email' => $user->email, 'password' => 'wrong-wrong-1'])
@@ -51,21 +51,21 @@ it('abuse: rejects a wrong password with a uniform error and locks out after fiv
     }
 
     // Even the correct password is now refused while locked out.
-    $this->post('/login', ['email' => $user->email, 'password' => 'CorrectHorse!9'])
+    $this->post('/login', ['email' => $user->email, 'password' => testPassword()])
         ->assertSessionHasErrors('email');
 
     $this->assertGuest();
 });
 
 it('sends a 2FA-enrolled user to the challenge instead of logging in', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     UserTwoFactor::create([
         'user_id' => $user->id,
         'secret' => app(TotpService::class)->generateSecret(),
         'confirmed_at' => now(),
     ]);
 
-    $this->post('/login', ['email' => $user->email, 'password' => 'CorrectHorse!9'])
+    $this->post('/login', ['email' => $user->email, 'password' => testPassword()])
         ->assertRedirect('/login/challenge');
 
     // Not authenticated until the code is verified.
@@ -73,12 +73,12 @@ it('sends a 2FA-enrolled user to the challenge instead of logging in', function 
 });
 
 it('completes the web session login after a valid 2FA code', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     $secret = app(TotpService::class)->generateSecret();
     UserTwoFactor::create(['user_id' => $user->id, 'secret' => $secret, 'confirmed_at' => now()]);
 
     // Stage the pending 2FA state via the password step.
-    $this->post('/login', ['email' => $user->email, 'password' => 'CorrectHorse!9'])->assertRedirect('/login/challenge');
+    $this->post('/login', ['email' => $user->email, 'password' => testPassword()])->assertRedirect('/login/challenge');
 
     $this->post('/login/challenge', ['code' => app(TotpService::class)->currentCode($secret)])
         ->assertRedirect('/home');

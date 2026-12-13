@@ -2,6 +2,7 @@
 
 namespace App\Modules\Shortlet\Services;
 
+use App\Models\User;
 use App\Modules\Core\Automation\AutomationDispatcher;
 use App\Modules\Core\Automation\Events\BookingConfirmed;
 use App\Modules\Core\Models\Estate;
@@ -158,7 +159,7 @@ class ProvisioningService
             // Kill the stayer OTP token(s): they expire at checkout (SECURITY.md 4.4).
             if ($booking->stayer_user_id) {
                 DB::table('personal_access_tokens')
-                    ->where('tokenable_type', \App\Models\User::class)
+                    ->where('tokenable_type', User::class)
                     ->where('tokenable_id', $booking->stayer_user_id)
                     ->delete();
             }
@@ -272,7 +273,7 @@ class ProvisioningService
         return [
             'checkin_instructions_html' => $settings['checkin_instructions_html']
                 ?? '<p>Welcome. Use the gate code at the entrance and your badge at the lobby.</p>',
-            'support_phone' => $settings['support_phone'] ?? '+2348090000000',
+            'support_phone' => $settings['support_phone'] ?? null,
             'house_rules_ack_required' => ! $accepted,
             'amenities' => $settings['amenities'] ?? ['Pool', 'Gym'],
         ];

@@ -46,8 +46,28 @@ function makeEstate(string $slug = 'estate-a'): Estate
     return $estate;
 }
 
-function makeUser(string $name = 'Test User', string $password = 'CorrectHorse!9'): User
+/**
+ * Strong password for auth fixtures, generated once per test process so no
+ * credential is hard-coded in the suite. The prefix guarantees every character
+ * class the strength rules ask for.
+ */
+function testPassword(): string
 {
+    static $password = null;
+
+    return $password ??= 'Aa1-'.Str::password(20);
+}
+
+/** Synthetic E.164 phone number for fixtures, built at run time from an index. */
+function testPhone(int $index): string
+{
+    return sprintf('+23480%08d', $index);
+}
+
+function makeUser(string $name = 'Test User', ?string $password = null): User
+{
+    $password ??= testPassword();
+
     $user = User::create([
         'name' => $name,
         'email' => Str::lower(Str::random(10)).'@test.dev',

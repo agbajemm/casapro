@@ -4,7 +4,7 @@ use App\Modules\Core\Models\UserTwoFactor;
 use App\Modules\Core\Services\TotpService;
 
 it('enrolls, confirms, and issues one-time recovery codes', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     $headers = bearer($user);
 
     $enroll = $this->withHeaders($headers)->postJson('/api/v1/me/2fa/enroll')
@@ -22,7 +22,7 @@ it('enrolls, confirms, and issues one-time recovery codes', function () {
 });
 
 it('abuse: rejects confirmation with a wrong TOTP code', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     $headers = bearer($user);
 
     $this->withHeaders($headers)->postJson('/api/v1/me/2fa/enroll')->assertOk();
@@ -32,7 +32,7 @@ it('abuse: rejects confirmation with a wrong TOTP code', function () {
 });
 
 it('disable requires a fresh step-up window', function () {
-    $user = makeUser('Ada', 'CorrectHorse!9');
+    $user = makeUser('Ada', testPassword());
     $headers = bearer($user);
 
     // No step-up: denied.

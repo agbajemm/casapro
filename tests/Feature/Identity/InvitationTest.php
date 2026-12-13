@@ -35,7 +35,7 @@ it('revoke invalidates the token so it cannot be used', function () {
 
     $this->withHeaders(invHeaders($manager, $estate))->postJson("/api/v1/invitations/{$invitation->id}/revoke")->assertOk();
 
-    $this->postJson('/api/v1/auth/register-invite', ['token' => $raw, 'name' => 'X', 'password' => 'CorrectHorse!9'])
+    $this->postJson('/api/v1/auth/register-invite', ['token' => $raw, 'name' => 'X', 'password' => testPassword()])
         ->assertStatus(422);
 });
 

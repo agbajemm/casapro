@@ -7,6 +7,7 @@ use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\Refund;
 use App\Modules\Wifi\Models\WifiCredential;
 use App\Modules\Wifi\Models\WifiNetwork;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/../b2_helpers.php';
 require_once __DIR__.'/../b3_helpers.php';
@@ -93,7 +94,7 @@ it('cross-unit wifi reveal is 403 without step-up (SECURITY.md 3)', function () 
     ]);
     $cred = WifiCredential::withoutEstateScope()->create([
         'estate_id' => $estate->id, 'network_id' => $network->id, 'version' => 1,
-        'password' => 'S3cretWifiPass', 'status' => 'active',
+        'password' => 'wifi-'.Str::random(16), 'status' => 'active',
     ]);
 
     $this->withToken(b3_token($manager, steppedUp: false))

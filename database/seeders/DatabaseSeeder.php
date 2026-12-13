@@ -27,6 +27,7 @@ use App\Modules\Tours\Database\Seeders\ToursSeeder;
 use App\Modules\Utilities\Database\Seeders\UtilitiesSeeder;
 use App\Modules\Wifi\Database\Seeders\WifiSeeder;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -77,7 +78,13 @@ class DatabaseSeeder extends Seeder
             Role::findOrCreate($role, 'web');
         }
 
-        $password = 'CasaPro!2026';
+        // Seeded accounts share one password: SEED_PASSWORD from .env, or a random
+        // one printed below. No credential is stored in the source.
+        $password = (string) env('SEED_PASSWORD', '');
+        if ($password === '') {
+            $password = Str::password(16);
+            $this->command?->warn("Seeded accounts use the password: {$password} (set SEED_PASSWORD in .env to fix it).");
+        }
 
         $hqAdmin = $this->user('HQ Admin', 'hq@casaproos.test', $password);
         $registrar->setPermissionsTeamId(0);
