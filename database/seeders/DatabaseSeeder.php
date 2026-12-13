@@ -3,11 +3,29 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Modules\Access\Database\Seeders\AccessSeeder;
+use App\Modules\Amenities\Database\Seeders\AmenitySeeder;
+use App\Modules\Badge\Database\Seeders\BadgeSeeder;
+use App\Modules\Billing\Database\Seeders\BillingSeeder;
+use App\Modules\Community\Database\Seeders\CommunitySeeder;
+use App\Modules\Core\Database\Seeders\AutomationSeeder;
+use App\Modules\Core\Database\Seeders\CoreSeeder;
 use App\Modules\Core\Models\Estate;
 use App\Modules\Core\Models\Plan;
+use App\Modules\Deliveries\Database\Seeders\DeliverySeeder;
+use App\Modules\Deposits\Database\Seeders\DepositsSeeder;
+use App\Modules\Diaspora\Database\Seeders\DiasporaSeeder;
+use App\Modules\Identity\Database\Seeders\IdentitySeeder;
 use App\Modules\Identity\Models\Building;
 use App\Modules\Identity\Models\Unit;
 use App\Modules\Identity\Models\UnitOccupancy;
+use App\Modules\Messaging\Database\Seeders\MessagingSeeder;
+use App\Modules\Ops\Database\Seeders\OpsSeeder;
+use App\Modules\Push\Database\Seeders\PushSeeder;
+use App\Modules\Shortlet\Database\Seeders\ShortletSeeder;
+use App\Modules\Tours\Database\Seeders\ToursSeeder;
+use App\Modules\Utilities\Database\Seeders\UtilitiesSeeder;
+use App\Modules\Wifi\Database\Seeders\WifiSeeder;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -39,7 +57,7 @@ class DatabaseSeeder extends Seeder
 
         $plan = Plan::firstOrCreate(
             ['slug' => 'foundation'],
-            ['name' => 'Foundation', 'features' => ['ai' => true], 'ai_daily_token_budget' => 2000000],
+            ['name' => 'Foundation', 'features' => ['billing' => true]],
         );
 
         $estate = Estate::firstOrCreate(
@@ -110,25 +128,24 @@ class DatabaseSeeder extends Seeder
 
         // Module seeders (Phase 3+). Additive and idempotent on the base above.
         $this->call([
-            \App\Modules\Core\Database\Seeders\CoreSeeder::class,
-            \App\Modules\Core\Database\Seeders\AutomationSeeder::class,
-            \App\Modules\Identity\Database\Seeders\IdentitySeeder::class,
-            \App\Modules\Access\Database\Seeders\AccessSeeder::class,
-            \App\Modules\Badge\Database\Seeders\BadgeSeeder::class,
-            \App\Modules\Wifi\Database\Seeders\WifiSeeder::class,
-            \App\Modules\Billing\Database\Seeders\BillingSeeder::class,
-            \App\Modules\Utilities\Database\Seeders\UtilitiesSeeder::class,
-            \App\Modules\Ops\Database\Seeders\OpsSeeder::class,
-            \App\Modules\Community\Database\Seeders\CommunitySeeder::class,
-            \App\Modules\Amenities\Database\Seeders\AmenitySeeder::class,
-            \App\Modules\AI\Database\Seeders\AiSeeder::class,
-            \App\Modules\Messaging\Database\Seeders\MessagingSeeder::class,
-            \App\Modules\Shortlet\Database\Seeders\ShortletSeeder::class,
-            \App\Modules\Deposits\Database\Seeders\DepositsSeeder::class,
-            \App\Modules\Diaspora\Database\Seeders\DiasporaSeeder::class,
-            \App\Modules\Tours\Database\Seeders\ToursSeeder::class,
-            \App\Modules\Push\Database\Seeders\PushSeeder::class,
-            \App\Modules\Deliveries\Database\Seeders\DeliverySeeder::class,
+            CoreSeeder::class,
+            AutomationSeeder::class,
+            IdentitySeeder::class,
+            AccessSeeder::class,
+            BadgeSeeder::class,
+            WifiSeeder::class,
+            BillingSeeder::class,
+            UtilitiesSeeder::class,
+            OpsSeeder::class,
+            CommunitySeeder::class,
+            AmenitySeeder::class,
+            MessagingSeeder::class,
+            ShortletSeeder::class,
+            DepositsSeeder::class,
+            DiasporaSeeder::class,
+            ToursSeeder::class,
+            PushSeeder::class,
+            DeliverySeeder::class,
         ]);
     }
 

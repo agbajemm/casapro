@@ -2,14 +2,13 @@
 
 namespace App\Modules\Billing\Services;
 
-use App\Modules\AI\Contracts\ArrearsProvider;
+use App\Modules\Billing\Contracts\ArrearsProvider;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Identity\Models\UnitOccupancy;
 
 /**
- * Implements B6's ArrearsProvider seam for the Collections Agent (billing.md 2).
- * Supplies open-arrears segments the nightly dunning batch reasons over. B6 only
- * reads here and writes drafts to dunning_messages; B2 owns approve/send.
+ * Supplies open-arrears segments (age, amount, history) per estate, used to target
+ * announcements and dunning at residents in arrears (billing.md 2).
  */
 class ArrearsProviderAdapter implements ArrearsProvider
 {

@@ -110,7 +110,7 @@ class MessagingSeeder extends Seeder
             ]);
         }
 
-        // A reported message feeding the moderation queue (open, AI-disabled triage).
+        // A reported message feeding the moderation queue (open).
         $spam = $this->message($estate, $general, $a, 'Cheap generators for sale, DM me for prices!!!', createdAt: now()->subHours(2));
         MessageReport::create([
             'estate_id' => $estate->id,
@@ -118,7 +118,6 @@ class MessagingSeeder extends Seeder
             'reporter_id' => $b->id,
             'reason' => 'Spam / advertising',
             'status' => 'open',
-            'ai_triage' => ['status' => 'ai_disabled'],
         ]);
     }
 

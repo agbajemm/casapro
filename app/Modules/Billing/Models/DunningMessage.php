@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * [T] Dunning draft against an overdue invoice. B6 writes drafts via the
- * DunningDraftService seam; B2 owns approve/send. status: draft | approved |
- * sent | rejected. source: ai | manual.
+ * [T] Dunning draft against an overdue invoice. Drafts are system or manager
+ * authored; B2 owns approve/send. status: draft | approved |
+ * sent | rejected. source: system | manual.
  */
 class DunningMessage extends Model
 {

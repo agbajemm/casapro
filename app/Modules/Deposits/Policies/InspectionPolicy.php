@@ -41,9 +41,4 @@ class InspectionPolicy
     {
         return Access::manages($user);
     }
-
-    public function requestReport(User $user, Inspection $inspection): bool
-    {
-        return Access::manages($user);
-    }
 }

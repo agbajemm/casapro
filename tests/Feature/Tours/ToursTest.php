@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->manager = b2_member($this->estate, 'estate_manager');
 
     TourPage::withoutEstateScope()->create([
-        'estate_id' => $this->estate->id, 'published' => true, 'concierge_enabled' => true,
+        'estate_id' => $this->estate->id, 'published' => true,
         'amenities' => ['Pool', 'Gym'], 'gallery' => [], 'virtual_tours' => [],
         'contact' => ['phone' => '+2348090000000', 'email' => 'lease@test.dev'],
     ]);
@@ -21,8 +21,7 @@ beforeEach(function () {
 it('serves the public Tours page and creates a request returning an opaque reference', function () {
     $this->getJson('/api/v1/tour/'.$this->estate->slug)
         ->assertOk()
-        ->assertJsonPath('data.estate.slug', $this->estate->slug)
-        ->assertJsonPath('data.concierge_enabled', true);
+        ->assertJsonPath('data.estate.slug', $this->estate->slug);
 
     $res = $this->postJson('/api/v1/tour/'.$this->estate->slug.'/requests', [
         'name' => 'Tunde Bello', 'email' => 'tunde@example.com',

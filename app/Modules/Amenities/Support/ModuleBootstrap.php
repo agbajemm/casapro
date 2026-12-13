@@ -2,7 +2,6 @@
 
 namespace App\Modules\Amenities\Support;
 
-use App\Modules\AI\Contracts\AmenityService;
 use App\Modules\Amenities\Contracts\BookingCheckout;
 use App\Modules\Amenities\Contracts\BookingRefund;
 use App\Modules\Amenities\Models\Amenity;
@@ -13,7 +12,6 @@ use App\Modules\Amenities\Policies\AmenityPolicy;
 use App\Modules\Amenities\Policies\LiftBookingPolicy;
 use App\Modules\Amenities\Policies\LoadingBayPolicy;
 use App\Modules\Amenities\Policies\ReservationPolicy;
-use App\Modules\Amenities\Services\AmenityServiceAdapter;
 use App\Modules\Amenities\Services\DefaultBookingCheckout;
 use App\Modules\Amenities\Services\DefaultBookingRefund;
 use App\Modules\Amenities\Services\ReservationService;
@@ -22,8 +20,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * One-time boot wiring for M8 Amenities, invoked from app/Modules/Amenities/api.php.
- * Registers the amenities policy map, binds the M4 booking-checkout/refund seams and
- * the real AmenityService over B6's stub, and registers a Payment saved-observer that
+ * Registers the amenities policy map, binds the M4 booking-checkout/refund seams,
+ * and registers a Payment saved-observer that
  * confirms a paid reservation when its linked B2 Payment settles. Per-app-instance
  * guard so it re-registers on the rebuilt test container (mirrors the M6/M7 pattern).
  */
@@ -63,9 +61,6 @@ class ModuleBootstrap
         // B2 may confirm or replace these bindings (see REQUESTS).
         app()->bind(BookingCheckout::class, DefaultBookingCheckout::class);
         app()->bind(BookingRefund::class, DefaultBookingRefund::class);
-
-        // Real AmenityService over B6's AmenityServiceStub (scoped to the caller).
-        app()->bind(AmenityService::class, AmenityServiceAdapter::class);
     }
 
     /**

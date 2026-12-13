@@ -23,7 +23,7 @@ function b2_draft(int $estateId, int $invoiceId, int $tone): DunningMessage
 {
     return DunningMessage::create([
         'estate_id' => $estateId, 'invoice_id' => $invoiceId, 'tone_level' => $tone,
-        'channel' => 'email', 'subject' => 'Reminder', 'body' => 'Please settle.', 'status' => 'draft', 'source' => 'ai',
+        'channel' => 'email', 'subject' => 'Reminder', 'body' => 'Please settle.', 'status' => 'draft', 'source' => 'system',
     ]);
 }
 

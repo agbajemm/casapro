@@ -58,7 +58,7 @@ class DiasporaSeeder extends Seeder
                 ],
                 'fx' => ['base' => 'NGN', 'quote' => 'USD', 'rate' => $rate, 'rate_stamped_at' => now()->subMonth()->startOfMonth()->toIso8601String()],
                 'generated_by' => 'system',
-                'label' => 'AI-written report',
+                'label' => 'Monthly owner report',
                 'delivery' => ['in_app' => true, 'email' => true, 'parity' => 'identical'],
                 'issued_at' => now()->subMonth()->startOfMonth(),
             ],

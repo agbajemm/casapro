@@ -1,8 +1,12 @@
 <?php
 
+use App\Models\User;
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Identity\Models\UnitOccupancy;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\Refund;
+use App\Modules\Wifi\Models\WifiCredential;
+use App\Modules\Wifi\Models\WifiNetwork;
 
 require_once __DIR__.'/../b2_helpers.php';
 require_once __DIR__.'/../b3_helpers.php';
@@ -83,11 +87,11 @@ it('cross-unit wifi reveal is 403 without step-up (SECURITY.md 3)', function () 
     b3_bind_tenant($estate);
 
     // Estate-wide network so the caller is not the "own unit" owner: reveal needs step-up.
-    $network = \App\Modules\Wifi\Models\WifiNetwork::withoutEstateScope()->create([
+    $network = WifiNetwork::withoutEstateScope()->create([
         'estate_id' => $estate->id, 'scope' => 'estate', 'scope_id' => null,
         'ssid' => 'CasaGuest', 'security_type' => 'WPA2', 'sharing_rule' => 'none',
     ]);
-    $cred = \App\Modules\Wifi\Models\WifiCredential::withoutEstateScope()->create([
+    $cred = WifiCredential::withoutEstateScope()->create([
         'estate_id' => $estate->id, 'network_id' => $network->id, 'version' => 1,
         'password' => 'S3cretWifiPass', 'status' => 'active',
     ]);
@@ -146,9 +150,9 @@ function secStayerContext(): array
     $unit = b2_unit($estate);
     b2_bind_tenant($estate);
 
-    $stayer = \App\Models\User::create(['name' => 'Stayer', 'email' => 'stay-'.uniqid().'@t.test', 'password' => 'secretpass123']);
+    $stayer = User::create(['name' => 'Stayer', 'email' => 'stay-'.uniqid().'@t.test', 'password' => 'secretpass123']);
     $estate->members()->attach($stayer->id, ['role' => 'stayer', 'status' => 'active']);
-    $occ = \App\Modules\Identity\Models\UnitOccupancy::withoutEstateScope()->create([
+    $occ = UnitOccupancy::withoutEstateScope()->create([
         'estate_id' => $estate->id, 'unit_id' => $unit->id, 'user_id' => $stayer->id,
         'role' => 'shortlet_guest', 'status' => 'active', 'starts_at' => now()->subDay(),
     ]);
@@ -173,9 +177,4 @@ it('stayer token 403s on GET /documents', function () {
 it('stayer token 403s on GET /me/invoices (SEC-P2-05)', function () {
     [$token, $headers] = secStayerContext();
     expect($this->withToken($token)->getJson('/api/v1/me/invoices', $headers)->status())->toBe(403);
-});
-
-it('stayer token 403s on POST /ai/conversations (SEC-P2-05)', function () {
-    [$token, $headers] = secStayerContext();
-    expect($this->withToken($token)->postJson('/api/v1/ai/conversations', [], $headers)->status())->toBe(403);
 });

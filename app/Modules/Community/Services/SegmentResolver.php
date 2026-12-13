@@ -2,7 +2,7 @@
 
 namespace App\Modules\Community\Services;
 
-use App\Modules\AI\Contracts\ArrearsProvider;
+use App\Modules\Billing\Contracts\ArrearsProvider;
 use App\Modules\Core\Models\Estate;
 use App\Modules\Core\Models\NotificationPreference;
 use App\Modules\Identity\Models\UnitOccupancy;

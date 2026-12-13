@@ -137,7 +137,7 @@ function BuyerTrack({ tag, title, points }: { tag: string; title: string; points
   );
 }
 
-function IntelligenceCard({ title, body }: { title: string; body: string }) {
+function CapabilityCard({ title, body }: { title: string; body: string }) {
   return (
     <GlassPanel tier={1} className="p-5">
       <h4 className="font-display text-lg text-cp-porcelain">{title}</h4>
@@ -286,7 +286,7 @@ function LandingInner() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <CasaButton href="#waitlist">Request early access</CasaButton>
-              <CasaButton variant="ghost" href="#intelligence">See how it works</CasaButton>
+              <CasaButton variant="ghost" href="#how-it-works">See how it works</CasaButton>
             </div>
           </div>
           <div className="flex justify-center lg:justify-end">
@@ -324,16 +324,16 @@ function LandingInner() {
         </Container>
       </section>
 
-      {/* CasaPro Intelligence. */}
-      <section id="intelligence" className="py-14">
+      {/* How it works. */}
+      <section id="how-it-works" className="py-14">
         <Container>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-cp-gold-soft">CasaPro Intelligence</p>
-          <h2 className="mt-2 max-w-2xl font-display text-3xl text-cp-porcelain">Not another feature list. An estate that runs itself.</h2>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-cp-gold-soft">How it works</p>
+          <h2 className="mt-2 max-w-2xl font-display text-3xl text-cp-porcelain">Not another feature list. One record the whole estate runs on.</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <IntelligenceCard title="Collections agent" body="Drafts the dunning, matches the payments, and escalates only the exceptions that need a human." />
-            <IntelligenceCard title="Owner reports" body="A monthly verdict-first report your diaspora owners actually read, written for their five-minute glance." />
-            <IntelligenceCard title="Manager copilot" body="Ask who is in arrears over 90 days and get a sortable, exportable table, not a wall of prose." />
-            <IntelligenceCard title="Anomaly sentinel" body="Watches the money and the gate for the patterns a busy manager would miss." />
+            <CapabilityCard title="Collections" body="Invoices, payments and arrears in one ledger, with every exception routed to the person who can clear it." />
+            <CapabilityCard title="Gate access" body="Single-use and recurring visitor passes, plate lookup and a full entry log, verified at the gate in seconds." />
+            <CapabilityCard title="Owner reports" body="A monthly statement your diaspora owners actually read: occupancy, collections and open issues at a glance." />
+            <CapabilityCard title="Audit trail" body="Every money, access and occupancy action lands in a hash-chained log you can verify end to end." />
           </div>
         </Container>
       </section>

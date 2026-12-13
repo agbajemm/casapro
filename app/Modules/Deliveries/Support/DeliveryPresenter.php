@@ -68,7 +68,6 @@ class DeliveryPresenter
             'vendor' => $d->vendor,
             'unit' => self::unit($d),
             'logged_by' => $loggedBy,
-            'parcel_snap' => $d->parcel_snap,
             'arrived_at' => $d->arrived_at?->toIso8601String(),
         ];
     }

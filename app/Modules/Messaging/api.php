@@ -2,7 +2,6 @@
 
 use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Messaging\Http\Controllers\AttachmentController;
-use App\Modules\Messaging\Http\Controllers\CatchUpController;
 use App\Modules\Messaging\Http\Controllers\ChannelController;
 use App\Modules\Messaging\Http\Controllers\MembershipController;
 use App\Modules\Messaging\Http\Controllers\MessageController;
@@ -63,11 +62,6 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', $full, 'throttle:
     Route::patch('/messages/{message}', [MessageController::class, 'update']);
     Route::post('/messages/{message}/reactions', [ReactionController::class, 'store']);
     Route::delete('/messages/{message}/reactions', [ReactionController::class, 'destroy']);
-});
-
-// --- Catch me up (throttle.ai, degradable) ----------------------------------
-Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', $full, 'throttle:throttle.ai'])->group(function () {
-    Route::post('/channels/{channel}/catch-up', [CatchUpController::class, 'store']);
 });
 
 // --- Signed attachment download (short-TTL, membership re-checked) ----------

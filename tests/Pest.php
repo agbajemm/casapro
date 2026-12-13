@@ -23,7 +23,7 @@ function testPlan(): Plan
 {
     return Plan::firstOrCreate(
         ['slug' => 'test-plan'],
-        ['name' => 'Test Plan', 'features' => ['wifi' => true, 'billing' => true], 'ai_daily_token_budget' => 1_000_000],
+        ['name' => 'Test Plan', 'features' => ['wifi' => true, 'billing' => true]],
     );
 }
 

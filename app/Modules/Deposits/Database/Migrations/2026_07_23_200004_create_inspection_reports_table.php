@@ -5,10 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * [T] AI Inspection Comparator output attach point (deposits.md). B6 writes the
- * findings JSON via the InspectionReports seam; B5 owns the row and renders it
- * "AI-assisted, subject to manager confirmation". Advisory only, never mutates
- * the ledger. Degrades to an empty findings set with no AI key.
+ * [T] Inspection assessment attached to a move-out inspection (deposits.md). Holds
+ * the room-by-room findings JSON; B5 owns the row and renders it "subject to
+ * manager confirmation". Advisory only, never mutates the ledger.
  */
 return new class extends Migration
 {
@@ -23,7 +22,7 @@ return new class extends Migration
             // queued | ready | disabled
             $table->string('status')->default('queued');
             $table->string('model')->nullable();
-            $table->string('label')->default('AI-assisted assessment, subject to manager confirmation');
+            $table->string('label')->default('Assessment, subject to manager confirmation');
             $table->json('findings')->nullable();
             $table->text('summary')->nullable();
             $table->string('generated_by')->nullable();

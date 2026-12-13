@@ -17,16 +17,11 @@ use App\Modules\Deliveries\Policies\SavedVendorPolicy;
 use App\Modules\Deliveries\Seams\AccessDeliveryCodeMinter;
 use App\Modules\Deliveries\Seams\BadgeHandoverVerifier;
 use App\Modules\Deliveries\Seams\BadgeHandoverVerifierAdapter;
-use App\Modules\Deliveries\Seams\Concierge\DeliveriesQuery;
-use App\Modules\Deliveries\Seams\Concierge\DeliveryActions;
-use App\Modules\Deliveries\Seams\DegradableParcelSnapExtractor;
 use App\Modules\Deliveries\Seams\DeliveryCodeMinter;
 use App\Modules\Deliveries\Seams\Fakes\FakeBadgeHandoverVerifier;
 use App\Modules\Deliveries\Seams\Fakes\FakeDeliveryCodeMinter;
 use App\Modules\Deliveries\Seams\LockerDriver;
 use App\Modules\Deliveries\Seams\NullLockerDriver;
-use App\Modules\Deliveries\Seams\ParcelSnapExtractor;
-use App\Modules\Deliveries\Services\ConciergeDeliveryBridge;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
@@ -77,15 +72,13 @@ class DeliveriesBootstrap
     /**
      * Seams to B3 (Access code mint, Badge check) default to fakes and are rebound to
      * the real adapters on boot so they win regardless of module load order (B5's
-     * pattern). Parcel Snap defaults to the degradable extractor; the LockerDriver is
-     * selected from config and stays inert until hardware is installed. The concierge
-     * bridge satisfies B6's DeliveriesQuery / DeliveryActions tool seams.
+     * pattern). The LockerDriver is selected from config and stays inert until
+     * hardware is installed.
      */
     private static function bindSeams(): void
     {
         app()->bindIf(DeliveryCodeMinter::class, FakeDeliveryCodeMinter::class);
         app()->bindIf(BadgeHandoverVerifier::class, FakeBadgeHandoverVerifier::class);
-        app()->bindIf(ParcelSnapExtractor::class, DegradableParcelSnapExtractor::class);
 
         app()->booted(function () {
             // Real B3 adapters win over the fakes at integration.
@@ -100,9 +93,6 @@ class DeliveriesBootstrap
             };
         });
 
-        // Concierge tool seams B6 binds to (both satisfied by one bridge).
-        app()->bind(DeliveriesQuery::class, ConciergeDeliveryBridge::class);
-        app()->bind(DeliveryActions::class, ConciergeDeliveryBridge::class);
     }
 
     /** Register the occupancy.closed drop handler on the shared ActionRegistry. */

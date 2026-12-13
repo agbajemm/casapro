@@ -7,8 +7,7 @@ use App\Modules\Utilities\Models\MeterReading;
 
 /**
  * Builds the consumption dashboard series (utilities.md 3). Cost is derived from
- * the meter tariff (kobo per unit). The AI forecast field is added only by the
- * degradable seam when AI is enabled; this service never fabricates it.
+ * the meter tariff (kobo per unit). This service never fabricates a forecast.
  */
 class ConsumptionService
 {

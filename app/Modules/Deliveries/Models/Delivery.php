@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * [T] A delivery lifecycle record (deliveries.md, C5). Reuses the M2 access code
  * (purpose delivery) and never opens a barrier on its own: entry always resolves to
  * a resident approval or the resident's own standing drop policy. `courier_phone`
- * and `parcel_snap` are PII purged 180 days after collected/close.
+ * is PII purged 180 days after collected/close.
  */
 class Delivery extends Model
 {
@@ -27,7 +27,7 @@ class Delivery extends Model
         'access_code_id', 'saved_vendor_id', 'kind', 'status', 'vendor', 'description',
         'courier_name', 'courier_phone', 'perishable', 'drop_preference',
         'hold_requested', 'resolution', 'named_occupancy_id', 'custody_location',
-        'parcel_snap', 'proof_photo_path', 'received_occupancy_id', 'received_by_user_id',
+        'proof_photo_path', 'received_occupancy_id', 'received_by_user_id',
         'expected_from', 'expected_to', 'arrived_at', 'custody_at',
         'out_for_handover_at', 'collected_at', 'pii_purged_at',
     ];
@@ -37,7 +37,6 @@ class Delivery extends Model
         return [
             'perishable' => 'boolean',
             'hold_requested' => 'boolean',
-            'parcel_snap' => 'array',
             'expected_from' => 'datetime',
             'expected_to' => 'datetime',
             'arrived_at' => 'datetime',

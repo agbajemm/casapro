@@ -34,7 +34,7 @@ it('advances onboarding and activates the estate on completion', function () {
 it('assigns a plan and audits the change', function () {
     $hq = makeHqAdmin();
     $estate = makeEstate('plan-estate');
-    $plan = Plan::create(['name' => 'Growth', 'slug' => 'growth', 'features' => ['ai' => true]]);
+    $plan = Plan::create(['name' => 'Growth', 'slug' => 'growth', 'features' => ['billing' => true]]);
 
     $this->withHeaders(bearer($hq))->putJson("/api/v1/hq/estates/{$estate->id}/plan", ['plan_id' => $plan->id])
         ->assertOk()->assertJsonPath('data.plan_id', $plan->id);
@@ -68,16 +68,4 @@ it('returns global metrics for hq', function () {
 
     $this->withHeaders(bearer($hq))->getJson('/api/v1/hq/metrics')
         ->assertOk()->assertJsonStructure(['data' => ['estates' => ['total', 'active'], 'units', 'occupancies']]);
-});
-
-it('reads the AI usage metering rollup (B6-owned table, read-only)', function () {
-    $hq = makeHqAdmin();
-    $estate = makeEstate('ai-estate');
-
-    $this->withHeaders(bearer($hq))->getJson("/api/v1/hq/estates/{$estate->id}/ai-usage")
-        ->assertOk()
-        ->assertJsonStructure([
-            'data' => ['range' => ['from', 'to'], 'totals' => ['input_tokens', 'output_tokens', 'cost_estimate'], 'cache' => ['hit_rate'], 'batch_share', 'by_surface'],
-            'meta' => ['budget'],
-        ]);
 });

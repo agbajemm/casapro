@@ -7,12 +7,14 @@ use App\Modules\Deposits\Http\Requests\AddPhotosRequest;
 use App\Modules\Deposits\Http\Requests\StoreInspectionRequest;
 use App\Modules\Deposits\Models\Inspection;
 use App\Modules\Deposits\Models\InspectionPhoto;
+use App\Modules\Deposits\Models\InspectionReport;
+use App\Modules\Deposits\Policies\InspectionPolicy;
 use App\Modules\Deposits\Services\InspectionService;
 use App\Modules\Shortlet\Support\HandlesModuleAuth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Move-in/move-out inspections + degradable AI comparator (deposits.md M11). */
+/** Move-in/move-out inspections with room photo sets (deposits.md M11). */
 class InspectionController extends ApiController
 {
     use HandlesModuleAuth;
@@ -72,7 +74,7 @@ class InspectionController extends ApiController
         if (! $inspection) {
             return $this->error('not_found', 'Inspection not found.', [], 404);
         }
-        if (! $this->policyAllows($request, \App\Modules\Deposits\Policies\InspectionPolicy::class, 'addPhotos', $inspection)) {
+        if (! $this->policyAllows($request, InspectionPolicy::class, 'addPhotos', $inspection)) {
             return $this->error('forbidden', 'Not permitted.', [], 403);
         }
         if ($inspection->isCompleted()) {
@@ -90,31 +92,13 @@ class InspectionController extends ApiController
         if (! $inspection) {
             return $this->error('not_found', 'Inspection not found.', [], 404);
         }
-        if (! $this->policyAllows($request, \App\Modules\Deposits\Policies\InspectionPolicy::class, 'complete', $inspection)) {
+        if (! $this->policyAllows($request, InspectionPolicy::class, 'complete', $inspection)) {
             return $this->error('forbidden', 'Not permitted.', [], 403);
         }
 
         $service->complete($inspection);
 
         return $this->data($this->detail($inspection->fresh()));
-    }
-
-    public function report(Request $request, int $id, InspectionService $service): JsonResponse
-    {
-        $inspection = Inspection::find($id);
-        if (! $inspection) {
-            return $this->error('not_found', 'Inspection not found.', [], 404);
-        }
-        if (! $this->policyAllows($request, \App\Modules\Deposits\Policies\InspectionPolicy::class, 'requestReport', $inspection)) {
-            return $this->error('forbidden', 'Not permitted.', [], 403);
-        }
-
-        $result = $service->requestReport($inspection);
-
-        // AI-degraded is HTTP 200 with data.status, never an error (CONVENTIONS.md).
-        $status = ($result['status'] ?? null) === 'queued' ? 202 : 200;
-
-        return $this->data($result, status: $status);
     }
 
     private function summary(Inspection $i): array
@@ -141,7 +125,7 @@ class InspectionController extends ApiController
                 'captured_at' => $p->captured_at?->toIso8601String(),
             ])->all();
 
-            $report = \App\Modules\Deposits\Models\InspectionReport::where('inspection_id', $i->id)->latest('id')->first();
+            $report = InspectionReport::where('inspection_id', $i->id)->latest('id')->first();
             $out['report'] = $report ? [
                 'id' => $report->id,
                 'status' => $report->status,

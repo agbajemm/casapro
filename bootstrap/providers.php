@@ -8,5 +8,4 @@ return [
     AppServiceProvider::class,
     DriverServiceProvider::class,
     ModuleServiceProvider::class,
-    \App\Modules\AI\Providers\AiServiceProvider::class,
 ];

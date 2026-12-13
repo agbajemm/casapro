@@ -13,8 +13,7 @@ use Illuminate\Http\Request;
 /**
  * Consumption dashboards (utilities.md, ConsumptionPolicy). Management reads
  * estate-wide; residents only their own meters (object-level, checklist item 11).
- * The AI forecast field is never fabricated here; it is added only by the
- * degradable seam when AI is enabled.
+ * No forecast is fabricated here.
  */
 class ConsumptionController extends ApiController
 {

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * [T] Marketplace reports (community.md). Feeds the moderation queue; a report fires
- * marketplace.listing_reported for AI triage when enabled.
+ * marketplace.listing_reported on the automation bus.
  */
 return new class extends Migration
 {

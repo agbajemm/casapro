@@ -3,8 +3,7 @@ import { AmountText, EmptyState, GlassPanel, StatCard } from '@/design';
 
 /*
  * Resident consumption dashboard (M5). Shows the current prepaid balance and a
- * simple day-by-day series. The AI "runs out Thursday" forecast is rendered only
- * when the server includes it (AI enabled); otherwise the plain balance stands.
+ * simple day-by-day series.
  */
 
 interface SeriesPoint {
@@ -13,20 +12,13 @@ interface SeriesPoint {
     cost: number;
 }
 
-interface Forecast {
-    runs_out_at: string;
-    confidence: number;
-    ai_generated: boolean;
-}
-
 interface Props {
     type?: string;
     series?: SeriesPoint[];
     currentBalance?: number;
-    forecast?: Forecast | null;
 }
 
-export default function Consumption({ type = 'power', series = [], currentBalance = 0, forecast = null }: Props) {
+export default function Consumption({ type = 'power', series = [], currentBalance = 0 }: Props) {
     const max = Math.max(1, ...series.map((p) => p.consumption));
 
     return (
@@ -41,13 +33,6 @@ export default function Consumption({ type = 'power', series = [], currentBalanc
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <StatCard label="Current balance" value={<AmountText kobo={currentBalance} size="lg" />} tone={currentBalance > 0 ? 'neutral' : 'critical'} />
-                        {forecast?.ai_generated && (
-                            <StatCard
-                                label="Estimated to last until"
-                                value={new Date(forecast.runs_out_at).toLocaleDateString('en-NG', { weekday: 'long', timeZone: 'Africa/Lagos' })}
-                                hint={`${Math.round(forecast.confidence * 100)}% confidence`}
-                            />
-                        )}
                     </div>
 
                     <GlassPanel tier={1} className="p-6">

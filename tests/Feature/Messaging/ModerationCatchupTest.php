@@ -24,16 +24,6 @@ it('reports a message into the moderation queue and lets a manager see it', func
         ->assertJsonPath('data.0.message_id', $msg->id);
 });
 
-it('degrades catch-up to ai_disabled with no API key', function () {
-    $w = msg_world();
-    msg_post($w['general'], $w['bob'], 'you missed this');
-
-    $this->withHeaders(msg_headers($w['alice'], $w['estate']))
-        ->postJson("/api/v1/channels/{$w['general']->id}/catch-up")
-        ->assertOk()
-        ->assertJsonPath('data.status', 'ai_disabled');
-});
-
 it('ignores a read-pointer advance to a lower id', function () {
     $w = msg_world();
     $m1 = msg_post($w['general'], $w['bob'], 'one');

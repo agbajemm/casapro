@@ -3,9 +3,7 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Modules\Billing\Support\HandlesModuleAuth;
-use App\Modules\Community\Contracts\BroadcastComposer;
 use App\Modules\Community\Events\BroadcastSent;
-use App\Modules\Community\Http\Requests\AiDraftRequest;
 use App\Modules\Community\Http\Requests\SegmentPreviewRequest;
 use App\Modules\Community\Http\Requests\StoreBroadcastRequest;
 use App\Modules\Community\Models\Broadcast;
@@ -146,21 +144,6 @@ class BroadcastController extends ApiController
         ]));
 
         return $this->data($this->detail($sent->refresh()));
-    }
-
-    public function aiDraft(AiDraftRequest $request, BroadcastComposer $composer): JsonResponse
-    {
-        if (! $this->allows($request, 'create', Broadcast::class)) {
-            return $this->error('forbidden', 'Not permitted.', [], 403);
-        }
-
-        $estateId = (int) app(TenantContext::class)->id();
-
-        // The composer NEVER throws for a missing key; it returns the degraded
-        // payload with status "ai_disabled", surfaced as a 200 (not an error).
-        $draft = $composer->draft($estateId, $request->validated()['bullets']);
-
-        return $this->data($draft);
     }
 
     private function summary(Broadcast $b): array

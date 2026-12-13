@@ -4,6 +4,7 @@ namespace App\Modules\Messaging\Services;
 
 use App\Models\User;
 use App\Modules\Core\Automation\AutomationDispatcher;
+use App\Modules\Core\Models\Estate;
 use App\Modules\Core\Services\AuditWriter;
 use App\Modules\Messaging\Automation\Events\ChannelMessagePosted;
 use App\Modules\Messaging\Automation\Events\MessageMentioned;
@@ -11,7 +12,6 @@ use App\Modules\Messaging\Automation\Events\MessageReactionAdded;
 use App\Modules\Messaging\Automation\Events\MessageRemovedByModerator;
 use App\Modules\Messaging\Automation\Events\MessageReplied;
 use App\Modules\Messaging\Automation\Events\MessageReported;
-use App\Modules\Messaging\Contracts\ReportTriage;
 use App\Modules\Messaging\Models\Channel;
 use App\Modules\Messaging\Models\ChannelMember;
 use App\Modules\Messaging\Models\Message;
@@ -39,7 +39,6 @@ class MessageService
         private MessagingNotifier $notifier,
         private AttachmentService $attachments,
         private RealtimeBroadcaster $realtime,
-        private ReportTriage $triage,
     ) {}
 
     /**
@@ -273,7 +272,6 @@ class MessageService
             'reporter_id' => $reporter->id,
             'reason' => $reason,
             'status' => 'open',
-            'ai_triage' => $this->triage->classify((string) $message->body, $reason),
         ]);
 
         $this->automation->dispatch(new MessageReported($message->estate_id, [
@@ -370,7 +368,7 @@ class MessageService
 
     private function senderIsManager(int $estateId, int $userId): bool
     {
-        $estate = \App\Modules\Core\Models\Estate::find($estateId);
+        $estate = Estate::find($estateId);
 
         return $estate
             ? $estate->members()

@@ -12,7 +12,7 @@
  * until the product code is fixed; QA does not modify product code to green them.
  */
 
-use App\Modules\Identity\Models\Unit;
+use App\Modules\Core\Models\Estate;
 use App\Modules\Identity\Models\UnitOccupancy;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -46,7 +46,7 @@ function rbacManagementMatrix(): array
 }
 
 /** Build one active member per role, all roles registered on the estate team. */
-function rbacSeedRoleUsers(\App\Modules\Core\Models\Estate $estate): array
+function rbacSeedRoleUsers(Estate $estate): array
 {
     app(PermissionRegistrar::class)->setPermissionsTeamId($estate->id);
     Role::findOrCreate('diaspora_owner', 'web'); // makeEstate omits this one
@@ -134,10 +134,10 @@ it('DEFECT QA-001: GET /deletion-requests and anonymize must be estate_admin-onl
     $this->getJson('/api/v1/deletion-requests', $headers)->assertStatus(403);
 });
 
-it('DEFECT QA-002: a restricted stayer-OTP token must 403 on /me/invoices and /ai/*', function () {
+it('DEFECT QA-002: a restricted stayer-OTP token must 403 on /me/invoices', function () {
     // Contract: docs/api/CONVENTIONS.md "Stayer OTP token abilities (normative)":
     // "A stayer token therefore 403s on /documents, /access-codes, /me/invoices,
-    //  WiFi reveal, and /ai/*." Actual: those route groups omit
+    //  and WiFi reveal." Actual: those route groups omit
     // EnsureTokenAbilities:full, so the restricted token reaches them (200).
     $estate = makeEstate('rbac-stayer-esc');
     $unit = b2_unit($estate, 'ST-2');
@@ -148,5 +148,4 @@ it('DEFECT QA-002: a restricted stayer-OTP token must 403 on /me/invoices and /a
     $headers = ['Authorization' => 'Bearer '.$token, 'X-Estate-Id' => (string) $estate->id, 'Accept' => 'application/json'];
 
     $this->getJson('/api/v1/me/invoices', $headers)->assertStatus(403);
-    $this->getJson('/api/v1/ai/conversations', $headers)->assertStatus(403);
 });

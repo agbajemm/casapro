@@ -2,7 +2,6 @@
 
 use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Core\Http\Middleware\RequireStepUp;
-use App\Modules\HQ\Http\Controllers\AiUsageController;
 use App\Modules\HQ\Http\Controllers\EstateController;
 use App\Modules\HQ\Http\Controllers\FeatureController;
 use App\Modules\HQ\Http\Controllers\ImpersonationController;
@@ -36,9 +35,6 @@ Route::prefix('api/v1/hq')
 
         Route::get('/metrics', [MetricsController::class, 'global']);
         Route::get('/estates/{estate:id}/metrics', [MetricsController::class, 'forEstate']);
-
-        Route::get('/ai-usage', [AiUsageController::class, 'global']);
-        Route::get('/estates/{estate:id}/ai-usage', [AiUsageController::class, 'forEstate']);
 
         // Impersonation start is step-up gated (throttle.auth); stop is not.
         Route::post('/impersonation/start', [ImpersonationController::class, 'start'])

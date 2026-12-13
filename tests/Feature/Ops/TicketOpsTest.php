@@ -30,8 +30,7 @@ it('Ops lets a resident open a ticket and returns SLA data', function () {
         ->assertCreated()
         ->assertJsonPath('data.status', 'open')
         ->assertJsonPath('data.category', 'plumbing')
-        ->assertJsonPath('data.sla.breached', false)
-        ->assertJsonPath('data.triage.ai_enabled', false);
+        ->assertJsonPath('data.sla.breached', false);
 
     expect(Ticket::query()->count())->toBe(1);
 });

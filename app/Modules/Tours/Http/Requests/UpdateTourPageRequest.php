@@ -28,7 +28,6 @@ class UpdateTourPageRequest extends FormRequest
             'contact' => ['nullable', 'array'],
             'contact.phone' => ['nullable', 'string', 'max:20'],
             'contact.email' => ['nullable', 'email', 'max:200'],
-            'concierge_enabled' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -13,7 +13,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->json('features')->nullable();
-            $table->unsignedBigInteger('ai_daily_token_budget')->default(2000000);
             $table->timestamps();
         });
     }

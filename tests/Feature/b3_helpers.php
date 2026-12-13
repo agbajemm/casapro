@@ -19,7 +19,7 @@ use Spatie\Permission\PermissionRegistrar;
 if (! function_exists('b3_estate')) {
     function b3_estate(string $slug = 'b3-estate'): Estate
     {
-        $plan = Plan::firstOrCreate(['slug' => 'b3-plan'], ['name' => 'B3 Plan', 'features' => ['wifi' => true], 'ai_daily_token_budget' => 0]);
+        $plan = Plan::firstOrCreate(['slug' => 'b3-plan'], ['name' => 'B3 Plan', 'features' => ['wifi' => true]]);
 
         $estate = Estate::create([
             'slug' => $slug,

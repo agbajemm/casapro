@@ -3,6 +3,7 @@
 namespace App\Modules\Tours\Http\Controllers;
 
 use App\Modules\Core\Http\Controllers\ApiController;
+use App\Modules\Core\Models\Estate;
 use App\Modules\Shortlet\Support\Access;
 use App\Modules\Shortlet\Support\HandlesModuleAuth;
 use App\Modules\Tours\Http\Requests\DeclineTourRequest;
@@ -32,7 +33,7 @@ class TourManagerController extends ApiController
             return $this->error('forbidden', 'Not permitted.', [], 403);
         }
 
-        $page = TourPage::firstOrCreate([], ['published' => false, 'concierge_enabled' => true]);
+        $page = TourPage::firstOrCreate([], ['published' => false]);
 
         return $this->data($this->pagePayload($page));
     }
@@ -43,7 +44,7 @@ class TourManagerController extends ApiController
             return $this->error('forbidden', 'Not permitted.', [], 403);
         }
 
-        $page = TourPage::firstOrCreate([], ['published' => false, 'concierge_enabled' => true]);
+        $page = TourPage::firstOrCreate([], ['published' => false]);
         $page->fill($request->validated())->save();
 
         return $this->data($this->pagePayload($page->fresh()));
@@ -71,7 +72,7 @@ class TourManagerController extends ApiController
         }
 
         return $this->data($service->slots(
-            \App\Modules\Core\Models\Estate::find(Access::estateId()),
+            Estate::find(Access::estateId()),
             $request->query('from'), $request->query('to'),
         ));
     }
@@ -169,7 +170,6 @@ class TourManagerController extends ApiController
             'amenities' => $page->amenities ?? [],
             'virtual_tours' => $page->virtual_tours ?? [],
             'contact' => $page->contact ?? [],
-            'concierge_enabled' => (bool) $page->concierge_enabled,
         ];
     }
 

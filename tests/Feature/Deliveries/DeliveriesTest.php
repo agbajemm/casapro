@@ -7,8 +7,6 @@ use App\Modules\Core\Models\Notification;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\DeliveryEvent;
 use App\Modules\Deliveries\Models\DeliverySetting;
-use App\Modules\Deliveries\Seams\Fakes\FakeParcelSnapExtractor;
-use App\Modules\Deliveries\Seams\ParcelSnapExtractor;
 use App\Modules\Deliveries\Services\DeliverySettingService;
 use App\Modules\Identity\Models\UnitOccupancy;
 use App\Modules\Push\Templates\PushTemplates;
@@ -265,35 +263,21 @@ it('release to a valid named occupant authorizes and audits it', function () {
     expect(AuditLog::where('action', 'delivery.release_authorized')->where('subject_id', $delivery->id)->exists())->toBeTrue();
 });
 
-it('walk-up log pings the unit, grants no entry, and prefills from Parcel Snap', function () {
-    app()->instance(ParcelSnapExtractor::class, new FakeParcelSnapExtractor('GIG Logistics', 'GIG-88213', 0.91));
-
+it('walk-up log pings the unit and grants no entry', function () {
     $resp = $this->withToken(b3_token($this->security))
         ->postJson('/api/v1/gate/deliveries', [
             'unit_id' => $this->unit->id, 'vendor' => 'GIG Logistics', 'courier_name' => 'Musa',
-            'courier_phone' => '+2348077778888', 'parcel_snap_upload_token' => 'upl_snap_x',
+            'courier_phone' => '+2348077778888',
         ], b3_headers($this->estate))
         ->assertCreated()
         ->assertJsonPath('data.status', 'arrived') // arrived, NEVER collected/entry-granted
         ->assertJsonPath('data.kind', 'walkup')
-        ->assertJsonPath('data.parcel_snap.status', 'extracted')
-        ->assertJsonPath('data.parcel_snap.tracking', 'GIG-88213');
+        ->assertJsonPath('data.vendor', 'GIG Logistics');
 
     // The unit was pinged (resident notified to approve entry or hold). No entry granted.
     expect(Notification::where('user_id', $this->resident->id)->count())->toBeGreaterThan(0);
     $delivery = Delivery::withoutEstateScope()->find($resp->json('data.id'));
     expect($delivery->status)->toBe('arrived');
-});
-
-it('walk-up degrades to manual when Parcel Snap vision is disabled and never blocks the guard', function () {
-    // The default degradable extractor with no ANTHROPIC_API_KEY returns ai_disabled.
-    $this->withToken(b3_token($this->security))
-        ->postJson('/api/v1/gate/deliveries', [
-            'unit_id' => $this->unit->id, 'vendor' => 'Jumia', 'parcel_snap_upload_token' => 'upl_x',
-        ], b3_headers($this->estate))
-        ->assertCreated()
-        ->assertJsonPath('data.status', 'arrived')
-        ->assertJsonPath('data.parcel_snap.status', 'ai_disabled');
 });
 
 it('abuse: the guard unit picker returns labels only, never resident PII', function () {
@@ -409,11 +393,10 @@ it('the console analytics returns peak hours, vendor mix, and custody-aging buck
     expect($resp->json('data.custody_aging.over_three_days'))->toBe(1);
 });
 
-it('the PII purge nulls courier phone and waybill past the window but keeps the record and trail', function () {
+it('the PII purge nulls courier phone past the window but keeps the record and trail', function () {
     $delivery = Delivery::withoutEstateScope()->create([
         'estate_id' => $this->estate->id, 'unit_id' => $this->unit->id, 'kind' => 'walkup',
         'status' => 'collected', 'courier_phone' => '+2348011112222',
-        'parcel_snap' => ['status' => 'extracted', 'tracking' => 'GIG-1'],
         'collected_at' => now()->subDays(200),
     ]);
     DeliveryEvent::create([
@@ -425,7 +408,6 @@ it('the PII purge nulls courier phone and waybill past the window but keeps the 
     $fresh = Delivery::withoutEstateScope()->find($delivery->id);
     expect($fresh)->not->toBeNull()
         ->and($fresh->courier_phone)->toBeNull()
-        ->and($fresh->parcel_snap)->toBeNull()
         ->and($fresh->pii_purged_at)->not->toBeNull();
     // The immutable trail is retained for disputes.
     expect($fresh->events()->count())->toBe(1);

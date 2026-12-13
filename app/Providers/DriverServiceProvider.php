@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Payments\Drivers\PaystackDriver;
+use App\Modules\Push\Drivers\FcmPushDriver;
 use App\Support\Drivers\Fakes\FakeIdentityDriver;
 use App\Support\Drivers\Fakes\FakeMessageChannelDriver;
 use App\Support\Drivers\Fakes\FakePaymentDriver;
@@ -15,7 +17,7 @@ use App\Support\Drivers\VendingDriver;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Binds external-service driver interfaces (PLAYBOOK Section 2.8, 2.11, CLAUDE.md).
+ * Binds external-service driver interfaces (PLAYBOOK Section 2.8, 2.11).
  * Default is always the fake: the platform runs with zero external keys.
  * Real drivers register themselves here (orchestrator-owned) as they land.
  */
@@ -24,12 +26,12 @@ class DriverServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PaymentDriver::class, fn () => match (config('casapro.features.payments.driver')) {
-            'paystack' => $this->app->make(\App\Modules\Payments\Drivers\PaystackDriver::class),
+            'paystack' => $this->app->make(PaystackDriver::class),
             default => new FakePaymentDriver,
         });
 
         $this->app->singleton(PushDriver::class, fn () => match (config('casapro.features.push.driver')) {
-            'fcm' => $this->app->make(\App\Modules\Push\Drivers\FcmPushDriver::class),
+            'fcm' => $this->app->make(FcmPushDriver::class),
             default => new FakePushDriver,
         });
 

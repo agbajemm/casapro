@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * [T] AI Inspection Comparator output (deposits.md). B6 writes findings via the
- * InspectionReports seam; always labeled assistive, never mutates the ledger.
+ * [T] Inspection assessment (deposits.md). Advisory findings, always subject to
+ * manager confirmation; never mutates the ledger.
  */
 class InspectionReport extends Model
 {

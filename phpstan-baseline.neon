@@ -25,342 +25,6 @@ parameters:
 			path: app/Http/Middleware/HandleInertiaRequests.php
 
 		-
-			message: '#^Offset ''available'' on array\{available\: bool, formal\?\: string, warm\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Community/BroadcastComposerService.php
-
-		-
-			message: '#^Offset ''amenity'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/AmenityServiceStub.php
-
-		-
-			message: '#^Offset ''date'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/AmenityServiceStub.php
-
-		-
-			message: '#^Offset ''slot'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/AmenityServiceStub.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/DunningDraftsAdapter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/OccupancyResolverStub.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/OccupancyResolverStub.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{unit_id\: int, unit_label\: mixed, role\: string\}, Closure\(App\\Modules\\Identity\\Models\\UnitOccupancy\)\: array\{unit_id\: int, unit_label\: mixed, role\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/AI/Contracts/Stubs/OccupancyResolverStub.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/AI/Http/Controllers/AiConversationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/AI/Http/Controllers/AiConversationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$surface\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/AI/Http/Controllers/AiConversationController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\AI\\Models\\AiConversation\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/AI/Http/Controllers/AiConversationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Controllers/TourConciergeController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$session_token_hash\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Controllers/TourConciergeController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$surface\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Controllers/TourConciergeController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Http\\Resources\\ConversationResource\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Http\\Resources\\ConversationResource\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Http\\Resources\\ConversationResource\:\:\$surface\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiMessage\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiMessage\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiMessage\:\:\$text\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: lowercase\-string&non\-falsy\-string, role\: mixed, text\: mixed, tools\: mixed, created_at\: mixed\}, Closure\(App\\Modules\\AI\\Models\\AiMessage\)\: array\{id\: lowercase\-string&non\-falsy\-string, role\: mixed, text\: mixed, tools\: mixed, created_at\: mixed\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/AI/Http/Resources/ConversationResource.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Modules/AI/Jobs/SummarizeConversation.php
-
-		-
-			message: '#^Offset ''body'' on array\{sender\: string, body\: string, at\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Messaging/CatchUpSummarizerService.php
-
-		-
-			message: '#^Offset ''sender'' on array\{sender\: string, body\: string, at\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Messaging/CatchUpSummarizerService.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Policies/AiConversationPolicy.php
-
-		-
-			message: '#^Method App\\Modules\\AI\\Services\\AiActionLogger\:\:log\(\) should return App\\Modules\\AI\\Models\\AiAction but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/AI/Services/AiActionLogger.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$expires_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiCache.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$value\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiCache.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ai_daily_token_budget\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiGate.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$batch_tokens\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cache_read_tokens\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cache_write_tokens\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$input_tokens\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$output_tokens\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$request_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/AiMeter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$summary\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiConversation\:\:\$surface\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiMessage\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\AI\\Models\\AiMessage\:\:\$text\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Method App\\Modules\\AI\\Services\\ConversationEngine\:\:storeMessage\(\) should return App\\Modules\\AI\\Models\\AiMessage but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{role\: mixed, content\: string\}, Closure\(App\\Modules\\AI\\Models\\AiMessage\)\: array\{role\: mixed, content\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/AI/Services/ConversationEngine.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Estate\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/EstateContextBuilder.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Estate\:\:\$type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Services/EstateContextBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\|false\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Modules/AI/Services/EstateContextBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Modules/AI/Services/PromptAssembler.php
-
-		-
-			message: '#^Access to an undefined property Throwable\:\:\$response\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Support/HttpMessagesTransport.php
-
-		-
-			message: '#^Offset ''deep_link'' on array\{id\: int, amenity\: string, date\: string, slot\: string, status\: string, deep_link\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Tools/Concierge/BookAmenityTool.php
-
-		-
-			message: '#^Offset ''deep_link'' on array\{code\: string, valid_from\: string, valid_to\: string, deep_link\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Tools/Concierge/CreateAccessCodeTool.php
-
-		-
-			message: '#^Offset ''deep_link'' on array\{id\: int, reference\: string, status\: string, deep_link\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Tools/Concierge/CreateTicketTool.php
-
-		-
-			message: '#^Offset ''reveal_deep_link'' on array\{ssid\: string, has_password\: bool, reveal_deep_link\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/AI/Tools/Concierge/GetWifiCardTool.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Vision/AbstractVisionAutomation.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/AI/Vision/InspectionComparator.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 4
@@ -809,36 +473,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Access/Policies/VehiclePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Access\\Models\\AccessCode\:\:\$code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Access/Services/AccessCodeMintingService.php
-
-		-
-			message: '#^Offset ''purpose'' on array\{unit_id\: int, purpose\: string, valid_from\: string, valid_to\: string, visitor_name\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Access/Services/AccessCodeMintingService.php
-
-		-
-			message: '#^Offset ''unit_id'' on array\{unit_id\: int, purpose\: string, valid_from\: string, valid_to\: string, visitor_name\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Access/Services/AccessCodeMintingService.php
-
-		-
-			message: '#^Offset ''valid_from'' on array\{unit_id\: int, purpose\: string, valid_from\: string, valid_to\: string, visitor_name\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Access/Services/AccessCodeMintingService.php
-
-		-
-			message: '#^Offset ''valid_to'' on array\{unit_id\: int, purpose\: string, valid_from\: string, valid_to\: string, visitor_name\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Access/Services/AccessCodeMintingService.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Access\\Models\\AccessCode\:\:\$estate_id\.$#'
@@ -1439,36 +1073,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Amenities/Policies/ReservationPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Amenities\\Models\\Amenity\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Amenities/Services/AmenityServiceAdapter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Amenities\\Models\\Reservation\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Amenities/Services/AmenityServiceAdapter.php
-
-		-
-			message: '#^Offset ''amenity'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Modules/Amenities/Services/AmenityServiceAdapter.php
-
-		-
-			message: '#^Offset ''date'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Modules/Amenities/Services/AmenityServiceAdapter.php
-
-		-
-			message: '#^Offset ''slot'' on array\{amenity\: string, date\: string, slot\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Modules/Amenities/Services/AmenityServiceAdapter.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Amenities\\Models\\Amenity\:\:\$estate_id\.$#'
@@ -2431,12 +2035,6 @@ parameters:
 			path: app/Modules/Billing/Services/ArrearsService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Billing/Services/BillingBalancesAdapter.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Billing\\Models\\DunningMessage\:\:\$channel\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3035,30 +2633,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Community/Policies/VotePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Community\\Models\\Announcement\:\:\$body\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Community/Services/AnnouncementsAdapter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Community\\Models\\Announcement\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Community/Services/AnnouncementsAdapter.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{title\: string, published_at\: mixed, summary\: string\}, Closure\(App\\Modules\\Community\\Models\\Announcement\)\: array\{title\: string, published_at\: mixed, summary\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Community/Services/AnnouncementsAdapter.php
-
-		-
-			message: '#^Property App\\Modules\\Community\\Services\\AnnouncementsAdapter\:\:\$tenant is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: app/Modules/Community/Services/AnnouncementsAdapter.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\NotificationPreference\:\:\$categories\.$#'
@@ -4033,54 +3607,6 @@ parameters:
 			path: app/Modules/Deliveries/Seams/Fakes/FakeBadgeHandoverVerifier.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Deliveries\\Models\\Delivery\:\:\$perishable\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Deliveries\\Models\\Delivery\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Deliveries\\Models\\Delivery\:\:\$vendor\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int, status\: mixed, vendor\: mixed, unit_label\: mixed, perishable\: bool\}, Closure\(App\\Modules\\Deliveries\\Models\\Delivery\)\: array\{id\: int, status\: mixed, vendor\: mixed, unit_label\: mixed, perishable\: bool\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
-			message: '#^Parameter \#2 \$delivery of method App\\Modules\\Deliveries\\Services\\DeliveryService\:\:hold\(\) expects App\\Modules\\Deliveries\\Models\\Delivery, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Deliveries/Services/ConciergeDeliveryBridge.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Deliveries\\Models\\Delivery\:\:\$created_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4951,12 +4477,6 @@ parameters:
 			path: app/Modules/Deposits/Services/DepositService.php
 
 		-
-			message: '#^Offset ''findings'' on array\{move_in_ref\: string\|null, move_out_ref\: string\|null, findings\: array, inspection_id\?\: int, summary\?\: string, model\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Deposits/Services/InspectionReportsWriter.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\UploadToken\:\:\$stored_path\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5285,48 +4805,6 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: app/Modules/Diaspora/Services/OwnerReportPresenter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Diaspora\\Models\\OwnerReport\:\:\$period\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Diaspora/Services/OwnerReportsWriter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Diaspora\\Models\\OwnerReport\:\:\$unit_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Diaspora/Services/OwnerReportsWriter.php
-
-		-
-			message: '#^Offset ''body'' on array\{owner_user_id\: int, period\: string, body\: string, figures\: array\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerReportsWriter.php
-
-		-
-			message: '#^Offset ''figures'' on array\{owner_user_id\: int, period\: string, body\: string, figures\: array\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerReportsWriter.php
-
-		-
-			message: '#^Offset ''generated_by'' on array\{owner_user_id\: int, period\: string, body\: string, figures\: array\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Diaspora/Services/OwnerReportsWriter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ai_daily_token_budget\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/HQ/Http/Controllers/AiUsageController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>ai_daily_token_budget" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Modules/HQ/Http/Controllers/AiUsageController.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Estate\:\:\$branding\.$#'
@@ -5819,42 +5297,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Messaging/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Messaging\\Models\\ChannelMember\:\:\$last_read_message_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Messaging\\Models\\Message\:\:\$body\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Messaging\\Models\\Message\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Messaging\\Models\\Message\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Modules/Messaging/Http/Controllers/CatchUpController.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Messaging\\Models\\ChannelMember\:\:\$last_read_message_id\.$#'
@@ -7195,18 +6637,6 @@ parameters:
 			path: app/Modules/Ops/Policies/TicketPolicy.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Ops\\Models\\Ticket\:\:\$reference\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Ops/Services/TicketCreationAdapter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Ops\\Models\\Ticket\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Ops/Services/TicketCreationAdapter.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Ops\\Models\\Ticket\:\:\$unit_id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -8293,42 +7723,6 @@ parameters:
 			path: app/Modules/Shortlet/Services/BookingService.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Shortlet\\Models\\StayerProfile\:\:\$id_number\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Shortlet\\Models\\StayerProfile\:\:\$id_type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Shortlet\\Models\\StayerProfile\:\:\$verification_state\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
-			message: '#^Offset ''confidence'' on array\{doc_type\: string, extracted\: array, confidence\: float, image_ref\: string\|null, booking_id\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
-			message: '#^Offset ''doc_type'' on array\{doc_type\: string, extracted\: array, confidence\: float, image_ref\: string\|null, booking_id\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
-			message: '#^Offset ''extracted'' on array\{doc_type\: string, extracted\: array, confidence\: float, image_ref\: string\|null, booking_id\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Shortlet/Services/DocumentIntakeDrafter.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\Estate\:\:\$settings\.$#'
 			identifier: property.notFound
 			count: 1
@@ -8827,42 +8221,6 @@ parameters:
 			path: app/Modules/Utilities/Http/Controllers/MeterReadingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\UploadToken\:\:\$stored_path\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\Meter\:\:\$estate_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\MeterSnap\:\:\$confidence\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\MeterSnap\:\:\$extracted_value\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\MeterSnap\:\:\$meter_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\MeterSnap\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Http/Controllers/MeterSnapController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\VendTransaction\:\:\$amount\.$#'
 			identifier: property.notFound
 			count: 2
@@ -8943,18 +8301,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\Meter\:\:\$unit_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Policies/MeterSnapPolicy.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unit_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Utilities/Policies/MeterSnapPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Utilities\\Models\\Meter\:\:\$unit_id\.$#'
-			identifier: property.notFound
 			count: 2
 			path: app/Modules/Utilities/Policies/VendPolicy.php
 
@@ -8993,12 +8339,6 @@ parameters:
 			identifier: property.notFound
 			count: 3
 			path: app/Modules/Utilities/Services/ConsumptionService.php
-
-		-
-			message: '#^Parameter \#1 \$meter of method App\\Modules\\Utilities\\Services\\ReadingService\:\:record\(\) expects App\\Modules\\Utilities\\Models\\Meter, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Modules/Utilities/Services/MeterReadingsConsumer.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Core\\Models\\UploadToken\:\:\$stored_path\.$#'

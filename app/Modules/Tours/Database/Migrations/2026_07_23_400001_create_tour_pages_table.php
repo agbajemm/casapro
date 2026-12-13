@@ -21,7 +21,6 @@ return new class extends Migration
             $table->json('amenities')->nullable(); // ["Pool", ...]
             $table->json('virtual_tours')->nullable(); // [{kind, embed_url}]
             $table->json('contact')->nullable(); // {phone, email}
-            $table->boolean('concierge_enabled')->default(true);
             $table->timestamps();
 
             $table->unique('estate_id');

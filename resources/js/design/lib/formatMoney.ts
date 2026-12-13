@@ -1,5 +1,5 @@
 /**
- * Money is integer kobo (CLAUDE.md). All display formatting happens client-side
+ * Money is integer kobo. All display formatting happens client-side
  * from the integer; never trust a server-formatted string. USD requires an
  * explicit rate (kobo per 1 USD, stored per report per PLAYBOOK M12) so a
  * converted figure is never shown without its rate context (R3 Section 5).

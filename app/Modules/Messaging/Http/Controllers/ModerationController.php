@@ -40,7 +40,6 @@ class ModerationController extends ApiController
                 'message_id' => $r->message_id,
                 'reporter_id' => $r->reporter_id,
                 'reason' => $r->reason,
-                'ai_triage' => $r->ai_triage,
                 'status' => $r->status,
                 'created_at' => $r->created_at?->toIso8601String(),
             ]);

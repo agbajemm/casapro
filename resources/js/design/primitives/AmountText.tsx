@@ -7,7 +7,7 @@ type Size = 'sm' | 'md' | 'lg' | 'display';
 type Tone = 'default' | 'positive' | 'negative';
 
 export interface AmountTextProps {
-  /** Integer kobo (CLAUDE.md money rule). */
+  /** Integer kobo (the money rule). */
   kobo: number;
   currency?: 'NGN' | 'USD';
   /** kobo per 1 USD, required when currency is USD (rate-stamped). */

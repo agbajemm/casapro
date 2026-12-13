@@ -27,7 +27,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Local-only: AI tooling and internal documentation stay off the repository.
+# Local-only files.
 /.claude/
 /CLAUDE.md
 /docs/*

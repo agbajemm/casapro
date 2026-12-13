@@ -1,6 +1,6 @@
 /**
  * Thin M14 API client (messaging.md). Same-origin fetch with the X-Estate-Id
- * tenant header, mirroring the AI ConciergePanel pattern. All bodies use the
+ * tenant header. All bodies use the
  * shared { data, meta } envelope.
  */
 
@@ -67,7 +67,6 @@ export interface ReportItem {
   message_id: number;
   reporter_id: number;
   reason: string;
-  ai_triage: { status?: string; category?: string; severity?: string } | null;
   status: string;
   created_at: string | null;
 }
@@ -168,14 +167,6 @@ export function createMessagingApi(estateId: number | string) {
       return unwrap<Array<{ user_id: number; name: string; role: string }>>(res);
     },
 
-    async catchUp(channelId: number): Promise<{ status: string; summary?: string; message?: string }> {
-      const res = await fetch(`${API_BASE}/channels/${channelId}/catch-up`, {
-        method: 'POST',
-        headers: headers(estateId),
-        credentials: 'same-origin',
-      });
-      return unwrap<{ status: string; summary?: string; message?: string }>(res);
-    },
 
     async listReports(status = 'open'): Promise<ReportItem[]> {
       const res = await fetch(`${API_BASE}/moderation/reports?status=${status}`, {

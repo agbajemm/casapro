@@ -50,7 +50,6 @@ class TourService
             'amenities' => $page->amenities ?? [],
             'available_units' => $this->publicUnits($estate),
             'virtual_tours' => $page->virtual_tours ?? [],
-            'concierge_enabled' => (bool) $page->concierge_enabled,
         ];
     }
 

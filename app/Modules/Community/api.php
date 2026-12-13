@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
  * the controller) and rides throttle.default unless noted. Tenant routes carry the
  * standard stack: auth:sanctum + estate (ResolveEstate membership gate) +
  * EnsureTokenAbilities:full (restricted stayer tokens are rejected at 403 before any
- * Policy runs). Overrides: ai-draft uses throttle.ai, GET /documents/{id} uses
+ * Policy runs). Overrides: GET /documents/{id} uses
  * throttle.credential-reveal, and poll certify adds RequireStepUp.
  */
 ModuleBootstrap::boot();
@@ -66,13 +66,6 @@ Route::prefix('api/v1')
         // --- Notification center ---
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/notifications/read', [NotificationController::class, 'read']);
-    });
-
-// AI-assist draft: tighter throttle.ai (degrades to 200 status: ai_disabled).
-Route::prefix('api/v1')
-    ->middleware(['auth:sanctum', 'estate', EnsureTokenAbilities::class.':full', 'throttle:throttle.ai'])
-    ->group(function () {
-        Route::post('/broadcasts/ai-draft', [BroadcastController::class, 'aiDraft']);
     });
 
 // Document detail returns a short-TTL signed URL; credential-reveal throttle (item 14).

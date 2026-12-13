@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\RateLimiter;
  *
  * Limits mirror the ratified values in SECURITY.md Section 2:
  * - throttle.payments: authenticated 10/min per user; webhook 120/min per IP.
- * - throttle.ai: 20/min per user; 240/hour per estate (soft).
  * - throttle.default: 120/min per (user + estate).
  */
 class RateLimiters
@@ -32,16 +31,6 @@ class RateLimiters
 
             // Webhook and other unauthenticated money endpoints key on source IP.
             return [Limit::perMinute(120)->by('pay:ip:'.$request->ip())];
-        });
-
-        RateLimiter::for('ai', function (Request $request) {
-            $user = $request->user();
-            $estate = $request->header('X-Estate-Id', '0');
-
-            return [
-                Limit::perMinute(20)->by('ai:user:'.($user?->id ?? $request->ip())),
-                Limit::perHour(240)->by('ai:estate:'.$estate),
-            ];
         });
 
         RateLimiter::for('default', function (Request $request) {

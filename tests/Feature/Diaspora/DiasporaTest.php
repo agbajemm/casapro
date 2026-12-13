@@ -20,7 +20,7 @@ beforeEach(function () {
         ],
         'narrative' => 'A quiet month.', 'needs_attention' => [],
         'fx' => ['base' => 'NGN', 'quote' => 'USD', 'rate' => 1600.0, 'rate_stamped_at' => now()->toIso8601String()],
-        'generated_by' => 'system', 'label' => 'AI-written report',
+        'generated_by' => 'system', 'label' => 'Monthly owner report',
         'delivery' => ['in_app' => true, 'email' => true, 'parity' => 'identical'],
         'issued_at' => now(),
     ]);

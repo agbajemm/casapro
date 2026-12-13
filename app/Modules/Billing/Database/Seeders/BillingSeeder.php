@@ -91,7 +91,7 @@ class BillingSeeder extends Seeder
         $overdue2 = $this->issueInvoice($estate->id, $unit07B->id, $cycle->id, 6000000, 'Diesel share Q3', $wallets);
         $overdue2->forceFill(['status' => 'overdue', 'balance' => 6000000, 'due_at' => now()->subDays(70)])->save();
 
-        // AI-authored dunning draft awaiting manager approval (level 4 => step-up).
+        // System dunning draft awaiting manager approval (level 4 => step-up).
         DunningMessage::firstOrCreate(
             ['estate_id' => $estate->id, 'invoice_id' => $overdue->id, 'tone_level' => 4],
             [
@@ -99,7 +99,7 @@ class BillingSeeder extends Seeder
                 'subject' => 'Overdue service charge, unit 7B',
                 'body' => 'A firm reminder that unit 7B has an outstanding service charge. Kindly settle to avoid service restrictions.',
                 'status' => 'draft',
-                'source' => 'ai',
+                'source' => 'system',
             ],
         );
 

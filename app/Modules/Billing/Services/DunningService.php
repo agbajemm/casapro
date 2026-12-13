@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Owns the dunning approval flow and the manual draft path (B2.md note 4). B6's
- * Collections Agent writes AI drafts (source=ai) through the DunningDrafts seam;
+ * Owns the dunning approval flow and the manual draft path (B2.md note 4). System
+ * drafts (source=system) come from the dunning ladder;
  * B2 approves (levels 3 to 5 step-up gated at the controller) and sends under a
  * row lock so a replayed send can never double-send (SEC-P2-08).
  */
@@ -25,7 +25,7 @@ class DunningService
     ) {}
 
     /**
-     * Manual draft authored by a manager (the non-AI path B2 owns).
+     * Manual draft authored by a manager.
      */
     public function createManualDraft(int $estateId, int $invoiceId, int $toneLevel, string $body, ?string $subject, string $channel, User $author): DunningMessage
     {

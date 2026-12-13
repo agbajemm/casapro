@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * Single creation path for tickets (ops.md). Computes the SLA window server-side
  * from priority, mints a reference, escalates emergencies (water/fire/lift with a
  * person inside) to an sos_alerts row and the shared sos.raised event, and fires
- * ticket.created. Shared by the HTTP controller and the B6 TicketCreation seam so
+ * ticket.created. Shared by the HTTP controller and the Shortlet turnover seam so
  * both routes behave identically.
  */
 class TicketService

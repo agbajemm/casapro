@@ -83,17 +83,6 @@ it('Community neutralizes an XSS payload in the stored broadcast body', function
         ->and($stored)->toContain('Hello');
 });
 
-it('Community degrades ai-draft to HTTP 200 ai_disabled without a key', function () {
-    $manager = b2_member($this->estate, 'estate_manager');
-
-    $this->withToken(b2_token($manager))
-        ->postJson('/api/v1/broadcasts/ai-draft', ['data' => [
-            'bullets' => ['pool closed for repairs', 'reopens next week'],
-        ]], b2_headers($this->estate))
-        ->assertOk()
-        ->assertJsonPath('data.status', 'ai_disabled');
-});
-
 it('Community denies a manager from another estate (cross-tenant 403)', function () {
     $other = b2_estate('community-broadcast-estate-b');
     $manager = b2_member($this->estate, 'estate_manager');

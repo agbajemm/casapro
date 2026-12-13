@@ -1,10 +1,10 @@
 <?php
 
+use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Deposits\Http\Controllers\DeductionController;
 use App\Modules\Deposits\Http\Controllers\DepositController;
 use App\Modules\Deposits\Http\Controllers\InspectionController;
 use App\Modules\Deposits\Http\Controllers\RefundController;
-use App\Modules\Core\Http\Middleware\EnsureTokenAbilities;
 use App\Modules\Payments\Http\Middleware\EnsureIdempotency;
 use App\Modules\Shortlet\Support\B5Bootstrap;
 use Illuminate\Support\Facades\Route;
@@ -47,8 +47,4 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'estate', EnsureTokenAbilit
         Route::post('/deposits/{id}/refund', [RefundController::class, 'store'])->middleware(EnsureIdempotency::class);
     });
 
-    // Inspection report request hits the AI comparator: throttle.ai, degradable.
-    Route::middleware('throttle:ai')->group(function () {
-        Route::post('/inspections/{id}/report', [InspectionController::class, 'report']);
-    });
 });

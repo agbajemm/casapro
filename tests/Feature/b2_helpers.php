@@ -16,7 +16,7 @@ use App\Support\Tenancy\TenantContext;
 if (! function_exists('b2_estate')) {
     function b2_estate(string $slug = 'b2-estate'): Estate
     {
-        $plan = Plan::firstOrCreate(['slug' => 'b2-plan'], ['name' => 'B2 Plan', 'features' => [], 'ai_daily_token_budget' => 0]);
+        $plan = Plan::firstOrCreate(['slug' => 'b2-plan'], ['name' => 'B2 Plan', 'features' => []]);
 
         return Estate::create([
             'slug' => $slug,

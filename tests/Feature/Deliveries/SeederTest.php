@@ -20,7 +20,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 function harborBase(): Estate
 {
-    $plan = Plan::firstOrCreate(['slug' => 'foundation'], ['name' => 'Foundation', 'features' => ['ai' => true], 'ai_daily_token_budget' => 2000000]);
+    $plan = Plan::firstOrCreate(['slug' => 'foundation'], ['name' => 'Foundation', 'features' => ['billing' => true]]);
     $estate = Estate::firstOrCreate(['slug' => 'harbor-point'], [
         'name' => 'Harbor Point Residences', 'type' => 'high_rise', 'plan_id' => $plan->id, 'status' => 'active',
     ]);

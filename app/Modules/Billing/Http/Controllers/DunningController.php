@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Dunning ladder (billing.md). B6 writes AI drafts through the seam; B2 owns the
+ * Dunning ladder (billing.md). Drafts are system or manager authored; B2 owns the
  * manager approve (step-up for tone levels 3 to 5) and the row-locked send. A
  * replayed send is a 409 conflict, never a double-send (SEC-P2-08).
  */

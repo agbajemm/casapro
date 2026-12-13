@@ -2,21 +2,16 @@
 
 namespace App\Modules\Shortlet\Support;
 
-use App\Modules\AI\Contracts\DocumentIntakeConsumer;
-use App\Modules\AI\Contracts\InspectionReports;
-use App\Modules\AI\Contracts\OwnerReports;
 use App\Modules\Core\Models\PersonalAccessToken;
 use App\Modules\Deposits\Models\Deposit;
 use App\Modules\Deposits\Models\Inspection;
 use App\Modules\Deposits\Policies\DepositPolicy;
 use App\Modules\Deposits\Policies\InspectionPolicy;
-use App\Modules\Deposits\Services\InspectionReportsWriter;
 use App\Modules\Diaspora\Models\OwnerReport;
 use App\Modules\Diaspora\Policies\OwnerReportPolicy;
 use App\Modules\Diaspora\Seams\Fakes\FakeUnitTickets;
 use App\Modules\Diaspora\Seams\OpsUnitTickets;
 use App\Modules\Diaspora\Seams\UnitTickets;
-use App\Modules\Diaspora\Services\OwnerReportsWriter;
 use App\Modules\Shortlet\Models\Booking;
 use App\Modules\Shortlet\Models\ShortletListing;
 use App\Modules\Shortlet\Policies\BookingPolicy;
@@ -36,7 +31,6 @@ use App\Modules\Shortlet\Seams\StayerBadgeIssuer;
 use App\Modules\Shortlet\Seams\TurnoverTickets;
 use App\Modules\Shortlet\Seams\WifiCardIssuer;
 use App\Modules\Shortlet\Seams\WifiCardIssuerAdapter;
-use App\Modules\Shortlet\Services\DocumentIntakeDrafter;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
 
@@ -48,9 +42,7 @@ use Laravel\Sanctum\Sanctum;
  * config or shared routes.
  *
  * Seams to B3 (Access/Badge/WiFi) and B4 (Ops) default to fakes here and are
- * rebound to real implementations at integration (docs/qa/REQUESTS.md). B5's own
- * implementations of the B6 report seams (Inspection/Owner/DocumentIntake) are
- * bound over B6's stubs so the AI producers write into B5 tables.
+ * rebound to real implementations at integration.
  */
 class B5Bootstrap
 {
@@ -69,7 +61,6 @@ class B5Bootstrap
 
         self::registerPolicies();
         self::bindProvisioningSeams();
-        self::bindReportSeams();
     }
 
     private static function registerPolicies(): void
@@ -116,13 +107,5 @@ class B5Bootstrap
             app()->bind(TurnoverTickets::class, OpsTurnoverTickets::class);
             app()->bind(UnitTickets::class, OpsUnitTickets::class);
         });
-    }
-
-    /** B5 owns the tables behind B6's report seams; bind over B6's stubs. */
-    private static function bindReportSeams(): void
-    {
-        app()->bind(InspectionReports::class, InspectionReportsWriter::class);
-        app()->bind(OwnerReports::class, OwnerReportsWriter::class);
-        app()->bind(DocumentIntakeConsumer::class, DocumentIntakeDrafter::class);
     }
 }

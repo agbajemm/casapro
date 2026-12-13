@@ -108,8 +108,7 @@ it('feeds platform metrics and the estates directory to the HQ admin', function 
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('HQ/Metrics')
             ->where('metrics.estates.total', 1)
-            ->where('metrics.units', 1)
-            ->has('aiUsage.totals'));
+            ->where('metrics.units', 1));
 
     $this->actingAs($hq)
         ->get('/hq/estates')

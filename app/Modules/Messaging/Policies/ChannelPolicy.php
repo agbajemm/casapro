@@ -45,11 +45,6 @@ class ChannelPolicy
         return $this->isMember($user, $channel);
     }
 
-    public function catchUp(User $user, Channel $channel): bool
-    {
-        return $this->isMember($user, $channel);
-    }
-
     /** Console moderation: slow mode toggle. */
     public function moderate(User $user, Channel $channel): bool
     {

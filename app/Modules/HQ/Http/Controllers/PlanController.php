@@ -27,7 +27,6 @@ class PlanController extends ApiController
             'name' => $p->name,
             'slug' => $p->slug,
             'features' => $p->features,
-            'ai_daily_token_budget' => $p->ai_daily_token_budget,
         ])->values();
 
         return $this->data($plans);

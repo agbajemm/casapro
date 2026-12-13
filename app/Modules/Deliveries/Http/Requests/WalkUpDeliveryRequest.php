@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Guard logs a walk-up (deliveries.md 3.3). The unit is resolved from the label-only
- * picker; optional parcel_snap_upload_token feeds the assistive vision prefill.
+ * picker.
  */
 class WalkUpDeliveryRequest extends FormRequest
 {
@@ -28,7 +28,6 @@ class WalkUpDeliveryRequest extends FormRequest
             'courier_phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9]{7,15}$/'],
             'description' => ['nullable', 'string', 'max:500'],
             'perishable' => ['nullable', 'boolean'],
-            'parcel_snap_upload_token' => ['nullable', 'string', 'max:120'],
         ];
     }
 }

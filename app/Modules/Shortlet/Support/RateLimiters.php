@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\RateLimiter;
  * routes/api.php and bootstrap are orchestrator-owned, so the limiters register
  * here at module boot from the B5 api.php files. Registration is idempotent
  * (last definition wins) with the same ratified limits, so re-registering names
- * B2/AI also define is safe.
+ * B2 also defines is safe.
  *
  * - throttle.credential-reveal: 10/min and 60/hour per user (check-in, reveals).
  * - throttle.public-tour: page reads 20/min per IP; requests 3/hour per IP and
- *   3/day per target email; concierge start 6/hour per IP.
- * - throttle.default / throttle.payments / throttle.ai mirror the B2 values so
+ *   3/day per target email.
+ * - throttle.default / throttle.payments mirror the B2 values so
  *   B5 routes resolve regardless of module load order.
  */
 class RateLimiters
@@ -58,16 +58,6 @@ class RateLimiters
             }
 
             return [Limit::perMinute(120)->by('pay:ip:'.$request->ip())];
-        });
-
-        RateLimiter::for('ai', function (Request $request) {
-            $user = $request->user();
-            $estate = $request->header('X-Estate-Id', '0');
-
-            return [
-                Limit::perMinute(20)->by('ai:user:'.($user?->id ?? $request->ip())),
-                Limit::perHour(240)->by('ai:estate:'.$estate),
-            ];
         });
 
         RateLimiter::for('default', function (Request $request) {

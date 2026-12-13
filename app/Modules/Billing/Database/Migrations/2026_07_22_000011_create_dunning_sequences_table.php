@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * [T] The dunning ladder definition (B2 owns the tables; B6's Collections Agent
+ * [T] The dunning ladder definition (B2 owns the tables; the dunning job
  * writes the drafts). A sequence describes the escalation: which tone level
  * fires how many days after due, and whether it auto-sends (levels 1 to 2) or
  * requires manager approval with step-up (levels 3 to 5).

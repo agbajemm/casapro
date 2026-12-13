@@ -20,7 +20,8 @@ use Illuminate\Support\ServiceProvider;
  * override, the HQ policy gates, the throttle.default limiter (defensively), the
  * morning-summary command and its 07:00 Africa/Lagos schedule. Registered from the
  * module's api.php so nothing touches bootstrap/providers.php (orchestrator-owned),
- * the same pattern B6 uses. FakePushDriver stays the default so CI is keyless.
+ * the same driver pattern as the other external services. FakePushDriver stays the
+ * default so CI is keyless.
  */
 class PushServiceProvider extends ServiceProvider
 {

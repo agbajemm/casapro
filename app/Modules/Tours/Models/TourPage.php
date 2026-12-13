@@ -12,7 +12,7 @@ class TourPage extends Model
 
     protected $fillable = [
         'estate_id', 'published', 'blurb', 'gallery', 'amenities',
-        'virtual_tours', 'contact', 'concierge_enabled',
+        'virtual_tours', 'contact',
     ];
 
     protected function casts(): array
@@ -23,7 +23,6 @@ class TourPage extends Model
             'amenities' => 'array',
             'virtual_tours' => 'array',
             'contact' => 'array',
-            'concierge_enabled' => 'boolean',
         ];
     }
 }

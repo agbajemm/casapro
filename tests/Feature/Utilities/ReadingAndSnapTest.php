@@ -2,14 +2,12 @@
 
 use App\Modules\Utilities\Models\Meter;
 use App\Modules\Utilities\Models\MeterReading;
-use App\Modules\Utilities\Models\MeterSnap;
 
 require_once __DIR__.'/../b2_helpers.php';
 
 /*
- * Meter readings (utilities.md, SEC-P2-15) and the degradable Meter Snap seam
- * (checklist items 15, 16). Resident readings are flagged for review; Snap
- * degrades to a designed disabled state with no AI key.
+ * Meter readings (utilities.md, SEC-P2-15). Resident readings are flagged for
+ * review.
  */
 
 beforeEach(function () {
@@ -41,20 +39,6 @@ it('rejects a reading below the last value unless rollover is allowed (422)', fu
         ->postJson('/api/v1/meters/'.$this->meter->id.'/readings', ['value' => 50.0, 'read_at' => now()->toIso8601String()], b2_headers($this->estate))
         ->assertStatus(422)
         ->assertJsonPath('error.code', 'validation_failed');
-});
-
-it('degrades Meter Snap to a designed disabled state (200 ai_disabled) with no AI key', function () {
-    config()->set('ai.key', null);
-    $resident = b2_member($this->estate, 'resident', $this->unit);
-
-    $this->withToken(b2_token($resident))
-        ->postJson('/api/v1/meters/'.$this->meter->id.'/snap', ['upload_token' => 'utok_anything'], b2_headers($this->estate))
-        ->assertOk()
-        ->assertJsonPath('data.status', 'ai_disabled')
-        ->assertJsonPath('data.fallback', 'POST /meters/'.$this->meter->id.'/readings');
-
-    // No snap row persisted on the degraded path.
-    expect(MeterSnap::count())->toBe(0);
 });
 
 it('scopes /me/consumption to the caller own meter (object-level)', function () {

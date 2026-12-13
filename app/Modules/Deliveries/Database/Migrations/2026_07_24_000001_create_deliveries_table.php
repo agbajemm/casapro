@@ -40,7 +40,6 @@ return new class extends Migration
             $table->unsignedBigInteger('named_occupancy_id')->nullable(); // release-to-named target
 
             $table->string('custody_location')->nullable();
-            $table->json('parcel_snap')->nullable();        // {status, vendor, tracking, confidence} (purged with waybill)
             $table->string('proof_photo_path')->nullable();
 
             $table->unsignedBigInteger('received_occupancy_id')->nullable();

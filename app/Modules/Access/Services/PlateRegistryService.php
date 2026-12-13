@@ -6,30 +6,15 @@ use App\Modules\Access\Models\NetworkFlag;
 use App\Modules\Access\Models\Vehicle;
 use App\Modules\Access\Models\WatchlistEntry;
 use App\Modules\Access\Support\Access;
-use App\Modules\AI\Contracts\PlateRegistry;
 use App\Modules\Identity\Models\UnitOccupancy;
 
 /**
- * Real PlateRegistry over the B3 vehicle registry (binds over B6's stub). Plate
- * Glance vision may prefill a plate, but this only classifies a match for the
- * guard: the system never opens a barrier on vision alone (access.md 3.3,
+ * Gate plate lookup over the B3 vehicle registry. It only classifies a match for
+ * the guard: the system never opens a barrier on a plate read alone (access.md 3.3,
  * checklist 15).
  */
-class PlateRegistryService implements PlateRegistry
+class PlateRegistryService
 {
-    /** The narrow AI seam shape (contract with B6). */
-    public function match(int $estateId, string $plate): array
-    {
-        $result = $this->lookup($estateId, $plate);
-
-        return [
-            'matched' => $result['match'] !== 'unknown',
-            'owner_label' => $result['owner']['name'] ?? null,
-            'unit_label' => $result['unit']['label'] ?? null,
-            'status' => $result['match'],
-        ];
-    }
-
     /**
      * The rich gate lookup (access.md 3.3).
      *

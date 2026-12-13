@@ -11,7 +11,7 @@ info:
     Conventions (envelope, auth, tenancy, pagination, idempotency, error codes, SSE) are
     defined in docs/api/CONVENTIONS.md. Per-module narratives: core.md, identity.md,
     access.md, badge.md, wifi.md, billing.md, utilities.md, ops.md, community.md,
-    amenities.md, messaging.md, shortlet.md, deposits.md, tours.md, diaspora.md, ai.md,
+    amenities.md, messaging.md, shortlet.md, deposits.md, tours.md, diaspora.md,
     push.md.
 
     Money is integer kobo everywhere. Timestamps are ISO-8601 UTC. Tenant-scoped calls
@@ -58,8 +58,6 @@ tags:
   description: 'Tours and Leasing. Narrative source of truth: docs/api/tours.md.'
 - name: diaspora
   description: 'Diaspora Owner Suite. Narrative source of truth: docs/api/diaspora.md.'
-- name: ai
-  description: 'CasaPro Intelligence (AI surface). Narrative source of truth: docs/api/ai.md.'
 - name: push
   description: 'Push Notifications (Addendum B). Narrative source of truth: docs/api/push.md.'
 paths:
@@ -421,48 +419,6 @@ paths:
       - core
       summary: Get the per-estate metrics rollup.
       operationId: get_hq_estates_estate_metrics
-      parameters:
-      - name: estate
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See core.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /hq/ai-usage:
-    get:
-      tags:
-      - core
-      summary: Get cross-estate AI metering (from/to range).
-      operationId: get_hq_ai_usage
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See core.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /hq/estates/{estate}/ai-usage:
-    get:
-      tags:
-      - core
-      summary: Get per-estate AI metering with per-surface and cache breakdown.
-      operationId: get_hq_estates_estate_ai_usage
       parameters:
       - name: estate
         in: path
@@ -4354,7 +4310,7 @@ paths:
     get:
       tags:
       - billing
-      summary: List AI dunning drafts (filter by tone level).
+      summary: List dunning drafts (filter by tone level).
       operationId: get_dunning_drafts
       parameters:
       - $ref: '#/components/parameters/XEstateId'
@@ -4951,71 +4907,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /meters/{id}/snap:
-    post:
-      tags:
-      - utilities
-      summary: Submit a Meter Snap photo (degradable AI vision).
-      operationId: post_meters_id_snap
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See utilities.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '202':
-          description: Success. Envelope with data and optional meta. See utilities.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /meters/snaps/{id}:
-    get:
-      tags:
-      - utilities
-      summary: Get Meter Snap review status and extracted reading.
-      operationId: get_meters_snaps_id
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See utilities.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/Throttled'
   /tickets:
@@ -6441,47 +6332,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /broadcasts/ai-draft:
-    post:
-      tags:
-      - community
-      summary: AI-assist broadcast draft (SSE optional, degradable).
-      operationId: post_broadcasts_ai_draft
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See community.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '201':
-          description: Success. Envelope with data and optional meta. See community.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-            text/event-stream:
-              schema:
-                type: string
-                description: |-
-                  Server-Sent Events stream (text/event-stream) per CONVENTIONS.md.
-                  Event frames:
-                    event: delta   data: {"text": "..."}
-                    event: tool    data: {"name": "...", "status": "running|done"}
-                    event: done    data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "..."}
-                    event: error   data: {"code": "...", "message": "..."}
-                  Clients may reconnect with Last-Event-ID; the server may replay the final done frame.
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationFailed'
         '429':
@@ -8362,54 +8212,6 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/Throttled'
-  /channels/{id}/catch-up:
-    post:
-      tags:
-      - messaging
-      summary: AI summary of unread messages (SSE optional, degradable).
-      operationId: post_channels_id_catch_up
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See messaging.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '201':
-          description: Success. Envelope with data and optional meta. See messaging.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-            text/event-stream:
-              schema:
-                type: string
-                description: |-
-                  Server-Sent Events stream (text/event-stream) per CONVENTIONS.md.
-                  Event frames:
-                    event: delta   data: {"text": "..."}
-                    event: tool    data: {"name": "...", "status": "running|done"}
-                    event: done    data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "..."}
-                    event: error   data: {"code": "...", "message": "..."}
-                  Clients may reconnect with Last-Event-ID; the server may replay the final done frame.
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
   /shortlet/listings:
     get:
       tags:
@@ -9579,43 +9381,6 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/Throttled'
-  /inspections/{inspection}/report:
-    post:
-      tags:
-      - deposits
-      summary: Request the AI comparison report (degradable).
-      operationId: post_inspections_inspection_report
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: inspection
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See deposits.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '202':
-          description: Success. Envelope with data and optional meta. See deposits.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
   /tour/{estateSlug}:
     get:
       tags:
@@ -9691,85 +9456,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Envelope'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /tour/{estateSlug}/concierge:
-    post:
-      tags:
-      - tours
-      summary: Start a session-tokened AI tour concierge.
-      operationId: post_tour_estateSlug_concierge
-      parameters:
-      - name: estateSlug
-        in: path
-        required: true
-        schema:
-          type: string
-      security: []
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See tours.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See tours.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /tour/{estateSlug}/concierge/{conversation}/messages:
-    post:
-      tags:
-      - tours
-      summary: Send a concierge message (SSE, tour facts only).
-      operationId: post_tour_estateSlug_concierge_conversation_messages
-      parameters:
-      - name: estateSlug
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: conversation
-        in: path
-        required: true
-        schema:
-          type: string
-      security: []
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See tours.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '200':
-          description: SSE stream of the AI reply.
-          content:
-            text/event-stream:
-              schema:
-                type: string
-                description: |-
-                  Server-Sent Events stream (text/event-stream) per CONVENTIONS.md.
-                  Event frames:
-                    event: delta   data: {"text": "..."}
-                    event: tool    data: {"name": "...", "status": "running|done"}
-                    event: done    data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "..."}
-                    event: error   data: {"code": "...", "message": "..."}
-                  Clients may reconnect with Last-Event-ID; the server may replay the final done frame.
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -10232,152 +9918,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /ai/status:
-    get:
-      tags:
-      - ai
-      summary: Get per-estate AI status, budget, and degradation tier.
-      operationId: get_ai_status
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See ai.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /ai/conversations:
-    post:
-      tags:
-      - ai
-      summary: Create an AI conversation for a surface.
-      operationId: post_ai_conversations
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See ai.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '201':
-          description: Success. Envelope with data and optional meta. See ai.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '429':
-          $ref: '#/components/responses/Throttled'
-    get:
-      tags:
-      - ai
-      summary: List the caller AI conversations (filter by surface).
-      operationId: get_ai_conversations
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - $ref: '#/components/parameters/cursor'
-      - $ref: '#/components/parameters/per_page'
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See ai.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /ai/conversations/{conversation}:
-    get:
-      tags:
-      - ai
-      summary: Get a conversation with history and visible tool activity.
-      operationId: get_ai_conversations_conversation
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: conversation
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success. Envelope with data and optional meta. See ai.md.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Envelope'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/Throttled'
-  /ai/conversations/{conversation}/messages:
-    post:
-      tags:
-      - ai
-      summary: Send a message; reply streams as SSE.
-      operationId: post_ai_conversations_conversation_messages
-      parameters:
-      - $ref: '#/components/parameters/XEstateId'
-      - name: conversation
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        description: Request payload in the shared envelope. See ai.md for the exact fields.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Envelope'
-      responses:
-        '200':
-          description: SSE stream of the AI reply.
-          content:
-            text/event-stream:
-              schema:
-                type: string
-                description: |-
-                  Server-Sent Events stream (text/event-stream) per CONVENTIONS.md.
-                  Event frames:
-                    event: delta   data: {"text": "..."}
-                    event: tool    data: {"name": "...", "status": "running|done"}
-                    event: done    data: {"usage": {"input_tokens": n, "output_tokens": n}, "message_id": "..."}
-                    event: error   data: {"code": "...", "message": "..."}
-                  Clients may reconnect with Last-Event-ID; the server may replay the final done frame.
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/Throttled'
   /hq/push/deliveries:

@@ -10,8 +10,7 @@ use Inertia\Response;
 /**
  * Web (Inertia) mount for the M13 public tour page. NO-TENANT and PUBLIC: the
  * estate resolves from the page slug and only a published, opted-in page renders.
- * The payload is the strict public subset (TourService::publicPage); the AI
- * concierge stays B6-owned and loads separately.
+ * The payload is the strict public subset (TourService::publicPage).
  */
 class TourWebController
 {

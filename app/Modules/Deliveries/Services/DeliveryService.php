@@ -82,9 +82,8 @@ class DeliveryService
      * never automatic: the ping asks the resident to approve or hold.
      *
      * @param  array<string,mixed>  $data
-     * @param  array{status:string, vendor:?string, tracking:?string, confidence:?float}|null  $parcelSnap
      */
-    public function logWalkUp(User $guard, int $estateId, array $data, ?array $parcelSnap = null): Delivery
+    public function logWalkUp(User $guard, int $estateId, array $data): Delivery
     {
         $delivery = Delivery::create([
             'estate_id' => $estateId,
@@ -92,12 +91,11 @@ class DeliveryService
             'logged_by_user_id' => $guard->id,
             'kind' => 'walkup',
             'status' => 'arrived',
-            'vendor' => $data['vendor'] ?? ($parcelSnap['vendor'] ?? null),
+            'vendor' => $data['vendor'] ?? null,
             'description' => $data['description'] ?? null,
             'courier_name' => $data['courier_name'] ?? null,
             'courier_phone' => $data['courier_phone'] ?? null,
             'perishable' => $data['perishable'] ?? false,
-            'parcel_snap' => $parcelSnap,
             'arrived_at' => now(),
         ]);
 

@@ -8,8 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * [T] M14 report. Feeds the moderation queue; ai_triage is the degradable
- * fast-tier classification (category, severity hint).
+ * [T] M14 report. Feeds the moderation queue.
  */
 class MessageReport extends Model
 {
@@ -17,13 +16,12 @@ class MessageReport extends Model
 
     protected $fillable = [
         'estate_id', 'message_id', 'reporter_id', 'reason',
-        'ai_triage', 'status', 'resolved_by', 'resolved_at',
+        'status', 'resolved_by', 'resolved_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'ai_triage' => 'array',
             'resolved_at' => 'datetime',
         ];
     }

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * [T] Monthly AI-written Owner Report (diaspora.md M12). Verdict-first inverted
+ * [T] Monthly Owner Report (diaspora.md M12). Verdict-first inverted
  * pyramid per SYNTHESIS 2.4. The FX rate is stamped immutably at issue time so
  * the USD projection never drifts. All stored money is kobo; USD is display only.
  */
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->json('evidence')->nullable();
             $table->json('fx')->nullable(); // {base, quote, rate, rate_stamped_at}
             $table->string('generated_by')->default('system'); // model id or "system"
-            $table->string('label')->default('AI-written report');
+            $table->string('label')->default('Monthly owner report');
             $table->json('delivery')->nullable(); // {in_app, email, parity}
             $table->timestamp('issued_at')->nullable();
             $table->timestamps();

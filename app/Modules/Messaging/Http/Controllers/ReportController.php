@@ -13,7 +13,7 @@ class ReportController extends ApiController
 {
     public function __construct(private MessageService $service) {}
 
-    /** POST /messages/{id}/report: feeds moderation + AI triage. */
+    /** POST /messages/{id}/report: feeds the moderation queue. */
     public function store(ReportRequest $request, Message $message): JsonResponse
     {
         if (! app(ReportPolicy::class)->create($request->user(), $message)) {
@@ -25,7 +25,6 @@ class ReportController extends ApiController
         return $this->data([
             'id' => $report->id,
             'status' => $report->status,
-            'ai_triage' => $report->ai_triage,
         ], status: 201);
     }
 }

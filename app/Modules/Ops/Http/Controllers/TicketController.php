@@ -2,6 +2,7 @@
 
 namespace App\Modules\Ops\Http\Controllers;
 
+use App\Modules\Billing\Support\HandlesModuleAuth;
 use App\Modules\Core\Automation\AutomationDispatcher;
 use App\Modules\Core\Http\Controllers\ApiController;
 use App\Modules\Core\Services\NotificationWriter;
@@ -16,7 +17,6 @@ use App\Modules\Ops\Models\Ticket;
 use App\Modules\Ops\Models\TicketAssignment;
 use App\Modules\Ops\Models\TicketComment;
 use App\Modules\Ops\Notifications\TicketAssignedNotification;
-use App\Modules\Billing\Support\HandlesModuleAuth;
 use App\Modules\Ops\Services\TicketService;
 use App\Modules\Ops\Support\TicketStateMachine;
 use App\Support\Tenancy\TenantContext;
@@ -60,9 +60,7 @@ class TicketController extends ApiController
         $estateId = app(TenantContext::class)->id();
         $ticket = $tickets->create($request->user(), $estateId, $request->validated());
 
-        return $this->data($this->detail($ticket) + [
-            'triage' => ['ai_enabled' => false, 'status' => 'manual'],
-        ], status: 201);
+        return $this->data($this->detail($ticket), status: 201);
     }
 
     public function show(Request $request, int $id): JsonResponse

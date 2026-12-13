@@ -83,7 +83,6 @@ class DeliverySeeder extends Seeder
                 'courier_phone' => '+2348077778888',
                 'description' => 'Boxed parcel',
                 'custody_location' => 'Shelf C3',
-                'parcel_snap' => ['status' => 'extracted', 'vendor' => 'GIG Logistics', 'tracking' => 'GIG-88213', 'confidence' => 0.91],
                 'arrived_at' => now()->subHours(2),
                 'custody_at' => now()->subHours(2),
             ],

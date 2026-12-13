@@ -4,6 +4,7 @@ namespace App\Modules\Tours\Http\Controllers;
 
 use App\Modules\Core\Http\Controllers\ApiController;
 use App\Modules\Core\Models\Estate;
+use App\Modules\Shortlet\Support\HandlesModuleAuth;
 use App\Modules\Tours\Http\Requests\CreateTourRequestRequest;
 use App\Modules\Tours\Services\TourService;
 use Illuminate\Http\JsonResponse;
@@ -12,12 +13,12 @@ use Illuminate\Http\JsonResponse;
  * Public tour surface (tours.md M13). NO-TENANT: the estate resolves from the
  * page slug and only opted-in pages resolve. Payloads are a strict allowlisted
  * subset; the tour request honeypot silent-drops bots; a request returns only an
- * opaque reference, never an enumerable id or echoed PII. The AI tour concierge
- * is served by B6 (docs/qa/REQUESTS.md); this controller owns the page + leads.
+ * opaque reference, never an enumerable id or echoed PII. This controller owns
+ * the page and the leads.
  */
 class PublicTourController extends ApiController
 {
-    use \App\Modules\Shortlet\Support\HandlesModuleAuth;
+    use HandlesModuleAuth;
 
     public function page(string $estateSlug, TourService $service): JsonResponse
     {

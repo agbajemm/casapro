@@ -37,7 +37,6 @@ class PurgeDeliveryPiiCommand extends Command
 
                     $delivery->forceFill([
                         'courier_phone' => null,
-                        'parcel_snap' => null,
                         'proof_photo_path' => null,
                         'pii_purged_at' => now(),
                     ])->save();

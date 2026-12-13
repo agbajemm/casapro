@@ -2,9 +2,7 @@
 
 namespace App\Modules\Payments\Support;
 
-use App\Modules\AI\Contracts\ArrearsProvider;
-use App\Modules\AI\Contracts\BillingBalances;
-use App\Modules\AI\Contracts\MeterReadings;
+use App\Modules\Billing\Contracts\ArrearsProvider;
 use App\Modules\Billing\Models\BillingCycle;
 use App\Modules\Billing\Models\BillingPlan;
 use App\Modules\Billing\Models\DunningMessage;
@@ -24,24 +22,18 @@ use App\Modules\Billing\Policies\PenaltyRulePolicy;
 use App\Modules\Billing\Policies\PledgePolicy;
 use App\Modules\Billing\Policies\WalletPolicy;
 use App\Modules\Billing\Services\ArrearsProviderAdapter;
-use App\Modules\Billing\Services\BillingBalancesAdapter;
 use App\Modules\Core\Automation\ScheduleRegistrar;
 use App\Modules\Core\Models\PersonalAccessToken;
 use App\Modules\Payments\Drivers\PaystackDriver;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Policies\PaymentPolicy;
-use App\Modules\Utilities\Contracts\MeterVisionService;
 use App\Modules\Utilities\Models\Meter;
 use App\Modules\Utilities\Models\MeterReading;
-use App\Modules\Utilities\Models\MeterSnap;
 use App\Modules\Utilities\Models\VendTransaction;
 use App\Modules\Utilities\Policies\ConsumptionPolicy;
 use App\Modules\Utilities\Policies\MeterPolicy;
 use App\Modules\Utilities\Policies\MeterReadingPolicy;
-use App\Modules\Utilities\Policies\MeterSnapPolicy;
 use App\Modules\Utilities\Policies\VendPolicy;
-use App\Modules\Utilities\Services\FakeMeterVisionService;
-use App\Modules\Utilities\Services\MeterReadingsConsumer;
 use App\Support\Drivers\PaymentDriver;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
@@ -105,7 +97,6 @@ class ModuleBootstrap
             Payment::class => PaymentPolicy::class,
             Meter::class => MeterPolicy::class,
             MeterReading::class => MeterReadingPolicy::class,
-            MeterSnap::class => MeterSnapPolicy::class,
             VendTransaction::class => VendPolicy::class,
         ];
 
@@ -120,15 +111,8 @@ class ModuleBootstrap
 
     private static function bindSeams(): void
     {
-        // B2 provides the real implementations of B6's read seams over Billing and
-        // the vision consumer over Utilities, overriding B6's placeholder stubs.
-        app()->bind(BillingBalances::class, BillingBalancesAdapter::class);
+        // Billing's arrears read seam (announcement targeting, dunning).
         app()->bind(ArrearsProvider::class, ArrearsProviderAdapter::class);
-        app()->bind(MeterReadings::class, MeterReadingsConsumer::class);
-
-        // The degradable Meter Snap seam defaults to the fake (disabled with no
-        // AI key). B6 binds the real vision service later.
-        app()->bindIf(MeterVisionService::class, FakeMeterVisionService::class);
     }
 
     private static function bindPaymentDriver(): void

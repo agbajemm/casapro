@@ -42,7 +42,6 @@ class ToursSeeder extends Seeder
                     ['kind' => 'matterport', 'embed_url' => 'https://my.matterport.com/show/?m=demo'],
                 ],
                 'contact' => ['phone' => '+2348090000000', 'email' => 'lease@harborpoint.test'],
-                'concierge_enabled' => true,
             ],
         );
 

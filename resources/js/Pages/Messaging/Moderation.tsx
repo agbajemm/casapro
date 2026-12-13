@@ -9,9 +9,8 @@ interface SharedProps {
 }
 
 /**
- * M14 console moderation variant. The report queue with the degradable AI triage
- * hint (category/severity when CasaPro Intelligence is on, otherwise a plain
- * human-review row). Managers resolve reports; hard-delete/pin/slow-mode live on
+ * M14 console moderation variant. The report queue as human-review rows.
+ * Managers resolve reports; hard-delete/pin/slow-mode live on
  * the message and channel endpoints.
  */
 export default function Moderation() {
@@ -70,9 +69,7 @@ export default function Moderation() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-cp-porcelain">Message #{r.message_id}</span>
                       <StatusChip tone="pending" label={r.status} size="sm" />
-                      {r.ai_triage?.category && (
-                        <StatusChip tone="info" label={`${r.ai_triage.category}${r.ai_triage.severity ? ` / ${r.ai_triage.severity}` : ''}`} size="sm" />
-                      )}
+
                     </div>
                     <p className="mt-1 text-sm text-cp-porcelain/70">Reason: {r.reason}</p>
                     <p className="mt-0.5 text-xs text-cp-porcelain/40">

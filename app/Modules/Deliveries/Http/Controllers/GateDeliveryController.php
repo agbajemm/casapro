@@ -13,7 +13,6 @@ use App\Modules\Deliveries\Http\Requests\WalkUpDeliveryRequest;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Policies\GateDeliveryPolicy;
 use App\Modules\Deliveries\Seams\BadgeHandoverVerifier;
-use App\Modules\Deliveries\Seams\ParcelSnapExtractor;
 use App\Modules\Deliveries\Services\DeliveryService;
 use App\Modules\Deliveries\Services\DeliverySettingService;
 use App\Modules\Deliveries\Support\DeliveryPresenter;
@@ -85,7 +84,7 @@ class GateDeliveryController extends ApiController
         return $this->data($units);
     }
 
-    public function walkUp(WalkUpDeliveryRequest $request, DeliveryService $service, ParcelSnapExtractor $snap, UploadService $uploads): JsonResponse
+    public function walkUp(WalkUpDeliveryRequest $request, DeliveryService $service): JsonResponse
     {
         if (! $this->policyAllows($request, GateDeliveryPolicy::class, 'logWalkUp')) {
             return $this->error('forbidden', 'Not permitted.', [], 403);
@@ -95,21 +94,7 @@ class GateDeliveryController extends ApiController
         $estateId = Access::estateId();
         $guard = $request->user();
 
-        // Parcel Snap: assistive-only. It never blocks the log; a failed pipeline or
-        // no key degrades to manual/ai_disabled (SECURITY.md 17.6, checklist 15-16).
-        $parcelSnap = null;
-        if (! empty($data['parcel_snap_upload_token'])) {
-            $binary = '';
-            try {
-                $uploads->consume($guard, $data['parcel_snap_upload_token'], 'delivery_parcel');
-            } catch (ValidationException) {
-                // Scope not yet registered by Core (REQUESTS filed) or invalid token:
-                // degrade, never block the guard.
-            }
-            $parcelSnap = $snap->extract($estateId, $binary);
-        }
-
-        $delivery = $service->logWalkUp($guard, $estateId, $data, $parcelSnap);
+        $delivery = $service->logWalkUp($guard, $estateId, $data);
 
         return $this->data(
             DeliveryPresenter::gateWalkUp($delivery, ['id' => $guard->id, 'name' => $guard->name]),

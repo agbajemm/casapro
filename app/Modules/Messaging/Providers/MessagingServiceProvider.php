@@ -7,10 +7,6 @@ use App\Modules\Core\Automation\ScheduleRegistrar;
 use App\Modules\Messaging\Automation\Actions\RemoveOccupancyMembershipAction;
 use App\Modules\Messaging\Automation\Actions\SyncOccupancyMembershipAction;
 use App\Modules\Messaging\Console\PurgeAgedMessagesCommand;
-use App\Modules\Messaging\Contracts\CatchUpSummarizer;
-use App\Modules\Messaging\Contracts\ReportTriage;
-use App\Modules\Messaging\Contracts\Stubs\DisabledCatchUpSummarizer;
-use App\Modules\Messaging\Contracts\Stubs\PendingReportTriage;
 use App\Modules\Messaging\Jobs\DispatchChannelDigests;
 use App\Modules\Messaging\Models\Channel;
 use App\Modules\Messaging\Models\Message;
@@ -23,8 +19,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires M14: the degradable AI seams (bound to disabled stubs until B6 lands the
- * real summarizer/triage, filed in REQUESTS.md), the object-level policies, the
+ * Wires M14: the object-level policies, the
  * throttle.messaging-send limiter (flood-hostile, normal-chat invisible), the
  * membership-follows-occupancy ActionRegistry handlers, and the digest + purge
  * schedule. Registered from the module api.php so bootstrap/providers stays
@@ -34,10 +29,6 @@ class MessagingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Degradable seams (B6 binds the real ones; REQUESTS.md).
-        $this->app->bind(CatchUpSummarizer::class, DisabledCatchUpSummarizer::class);
-        $this->app->bind(ReportTriage::class, PendingReportTriage::class);
-
         $this->commands([PurgeAgedMessagesCommand::class]);
     }
 
@@ -59,13 +50,6 @@ class MessagingServiceProvider extends ServiceProvider
             Limit::perMinute(300)->by('msg:estate:'.($request->header('X-Estate-Id') ?: 'none')),
         ]);
 
-        // Catch-up rides throttle.ai (register only if a sibling has not already).
-        if (! RateLimiter::limiter('throttle.ai')) {
-            RateLimiter::for('throttle.ai', fn ($request) => [
-                Limit::perMinute(20)->by('ai:user:'.($request->user()?->id ?: $request->ip())),
-                Limit::perHour(240)->by('ai:estate:'.($request->header('X-Estate-Id') ?: 'none')),
-            ]);
-        }
     }
 
     private function registerMembershipAutomation(): void

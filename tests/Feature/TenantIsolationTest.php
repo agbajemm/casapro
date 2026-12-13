@@ -7,10 +7,15 @@
  */
 
 use App\Models\User;
+use App\Modules\Access\Models\AccessCode;
+use App\Modules\Amenities\Models\Amenity;
+use App\Modules\Billing\Models\Invoice;
 use App\Modules\Core\Models\Estate;
 use App\Modules\Identity\Models\Unit;
+use App\Modules\Ops\Models\Ticket;
 use App\Support\Tenancy\MissingTenantException;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 
@@ -184,8 +189,6 @@ function isoTenantListEndpoints(): array
         'api/v1/lift-bookings',
         'api/v1/loading-bays',
         'api/v1/me/reservations',
-        // AI (B6)
-        'api/v1/ai/conversations',
         // Messaging (B8)
         'api/v1/channels',
         'api/v1/moderation/reports',
@@ -209,7 +212,7 @@ function isoTenantListEndpoints(): array
 
 it('leaks zero estate-A rows into any estate-B tenant-scoped list endpoint', function () {
     // Seed estate A (harbor-point) full across every module.
-    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
 
     // Empty estate B with a fully privileged admin (so RBAC never masks a leak).
     $estateB = makeEstate('isolation-estate-b');
@@ -256,7 +259,7 @@ it('leaks zero estate-A rows into any estate-B tenant-scoped list endpoint', fun
  * resources across modules, ids pulled from the full A seed via unscoped reads.
  */
 it('returns 404 for cross-tenant object reads of seeded estate-A rows', function () {
-    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
 
     $estateB = makeEstate('isolation-estate-b2');
     $admin = memberOf($estateB, 'estate_admin');
@@ -267,11 +270,11 @@ it('returns 404 for cross-tenant object reads of seeded estate-A rows', function
 
     // (model class, url template with {id}) for representative A resources.
     $targets = [
-        [\App\Modules\Identity\Models\Unit::class, 'api/v1/units/{id}'],
-        [\App\Modules\Billing\Models\Invoice::class, 'api/v1/invoices/{id}'],
-        [\App\Modules\Access\Models\AccessCode::class, 'api/v1/access-codes/{id}'],
-        [\App\Modules\Ops\Models\Ticket::class, 'api/v1/tickets/{id}'],
-        [\App\Modules\Amenities\Models\Amenity::class, 'api/v1/amenities/{id}'],
+        [Unit::class, 'api/v1/units/{id}'],
+        [Invoice::class, 'api/v1/invoices/{id}'],
+        [AccessCode::class, 'api/v1/access-codes/{id}'],
+        [Ticket::class, 'api/v1/tickets/{id}'],
+        [Amenity::class, 'api/v1/amenities/{id}'],
     ];
 
     $breaches = [];

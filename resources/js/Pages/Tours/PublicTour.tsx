@@ -13,7 +13,6 @@ interface TourData {
     amenities: string[];
     available_units: { id: number; label?: string; bedrooms?: string; floor?: number; asking_rent_kobo?: number; asking_period?: string }[];
     virtual_tours: { kind: string; embed_url: string }[];
-    concierge_enabled: boolean;
 }
 
 export default function PublicTour({ tour }: { tour: TourData }) {

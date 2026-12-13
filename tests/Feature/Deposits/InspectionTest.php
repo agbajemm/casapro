@@ -9,7 +9,7 @@ beforeEach(function () {
     $this->manager = b2_member($this->estate, 'estate_manager');
 });
 
-it('opens a Deposits inspection, adds room photos, completes, and degrades the AI report to 200 disabled', function () {
+it('opens a Deposits inspection, adds room photos, and completes it', function () {
     // Open a move-out inspection.
     $id = $this->withToken(b2_token($this->manager))
         ->postJson('/api/v1/inspections', ['unit_id' => $this->unit->id, 'kind' => 'move_out'], b2_headers($this->estate))
@@ -30,14 +30,6 @@ it('opens a Deposits inspection, adds room photos, completes, and degrades the A
         ->postJson("/api/v1/inspections/{$id}/complete", [], b2_headers($this->estate))
         ->assertOk()
         ->assertJsonPath('data.status', 'completed');
-
-    // AI comparator degrades to HTTP 200 status disabled (never an error) with a
-    // manual path when no ANTHROPIC_API_KEY is configured.
-    $this->withToken(b2_token($this->manager))
-        ->postJson("/api/v1/inspections/{$id}/report", [], b2_headers($this->estate))
-        ->assertOk()
-        ->assertJsonPath('data.status', 'disabled')
-        ->assertJsonPath('data.manual_path', 'Add deductions manually from the inspection photos.');
 });
 
 it('locks a completed Deposits inspection against new photos (409)', function () {

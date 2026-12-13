@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Plan extends Model
 {
-    protected $fillable = ['name', 'slug', 'features', 'ai_daily_token_budget'];
+    protected $fillable = ['name', 'slug', 'features'];
 
     protected function casts(): array
     {

@@ -43,7 +43,6 @@ export default function Channel({ channelId }: ChannelPageProps) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [catchUp, setCatchUp] = useState<string | null>(null);
   const lastIdRef = useRef(0);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -122,11 +121,6 @@ export default function Channel({ channelId }: ChannelPageProps) {
     [api, poll, load],
   );
 
-  const runCatchUp = useCallback(async () => {
-    if (!api) return;
-    const res = await api.catchUp(channelId);
-    setCatchUp(res.summary ?? res.message ?? 'Nothing to catch up on.');
-  }, [api, channelId]);
 
   if (!estate) {
     return (
@@ -155,18 +149,14 @@ export default function Channel({ channelId }: ChannelPageProps) {
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <CasaButton size="sm" variant="ghost" onClick={runCatchUp}>
-              Catch me up
-            </CasaButton>
+
             <CasaButton size="sm" variant="ghost" onClick={() => api?.mute(channelId, '8h').then(() => load())}>
               Mute 8h
             </CasaButton>
           </div>
         </header>
 
-        {catchUp && (
-          <div className="cp-glass-1 mb-3 rounded-xl px-4 py-2 text-sm text-cp-porcelain/80">{catchUp}</div>
-        )}
+
         {error && <div className="mb-3 rounded-xl bg-cp-coral/10 px-4 py-2 text-sm text-cp-porcelain">{error}</div>}
 
         <div className="flex-1 space-y-1 overflow-y-auto pb-2">

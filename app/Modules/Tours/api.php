@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\Route;
 /*
  * M13 Tours + Leasing API (tours.md). The public surface is NO-TENANT (estate
  * resolved from the page slug) and throttled on throttle.public-tour with a
- * honeypot silent-drop. The AI tour concierge (POST /tour/{slug}/concierge and
- * .../messages) is owned by B6 and coexists here without a path clash
- * (docs/qa/REQUESTS.md). Manager routes carry auth:sanctum + estate.
+ * honeypot silent-drop. Manager routes carry auth:sanctum + estate.
  */
 B5Bootstrap::boot();
 
